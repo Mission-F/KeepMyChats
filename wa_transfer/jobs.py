@@ -1,11 +1,13 @@
 """Operazioni complete, condivise da riga di comando e app grafica."""
 import contextlib
 import datetime
+import fcntl
 import json
 import plistlib
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from .backup import APPS, CHAT_DB, BackupError, build_restore_set, disk_path, file_id, receive_filter
@@ -15,6 +17,50 @@ from .lang import t
 DEFAULT_DIR = Path.home() / "ChatBackups"
 FINDER_DIR = Path.home() / "Library/Application Support/MobileSync/Backup"
 NOTE = "riepilogo.json"  # dati riassuntivi accanto al backup
+
+MARK = ".in-corso"  # presente solo finché il contenuto della cartella è incompleto
+
+
+@contextlib.contextmanager
+def unfinished(folder):
+    """Segna la cartella come incompleta e la elimina se qualcosa va storto.
+
+    Il file resta bloccato finché il processo è vivo: così, dopo un blocco o uno spegnimento
+    improvviso, clean() riconosce ciò che è rimasto a metà.
+    """
+    try:
+        with open(folder / MARK, "w") as f:
+            with contextlib.suppress(OSError):  # alcuni dischi di rete non hanno i blocchi
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+        (folder / MARK).unlink()
+    except BaseException:
+        discard(folder)
+        raise
+
+
+def discard(folder):
+    """Elimina una cartella lasciando il segno per ultimo, nel caso ci si fermi a metà."""
+    with contextlib.suppress(OSError):
+        for p in folder.iterdir():
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p, ignore_errors=True)
+            elif p.name != MARK:
+                p.unlink()
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def clean(*folders):
+    """Elimina i resti di operazioni interrotte. Tocca solo cartelle con il nostro segno e non più in uso."""
+    for folder in folders:
+        with contextlib.suppress(OSError):
+            for mark in [*folder.glob(f"*/{MARK}"), *folder.glob(f"*/*/{MARK}")]:
+                with contextlib.suppress(OSError):
+                    if mark.parent.is_symlink() or time.time() - mark.stat().st_mtime < 10:
+                        continue  # appena creata: forse non è ancora bloccata
+                    with open(mark) as f:
+                        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        discard(mark.parent)
 
 
 class Reporter:
@@ -41,7 +87,7 @@ def backup(device, app, folder, ui, full=False, safety=False):
     parent = Path(folder) / f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{name}"
     root = parent / device.udid
     root.mkdir(parents=True)
-    try:
+    with unfinished(parent):
         parent.chmod(0o700)
         (root / "Info.plist").write_bytes(plistlib.dumps(device.info_plist()))
         ui.phase("copia" if safety else "backup",
@@ -59,9 +105,6 @@ def backup(device, app, folder, ui, full=False, safety=False):
         note = {"size": folder_size(root), "files": client.received, "discarded": client.discarded,
                 "safety": safety, "full": full}
         (parent / NOTE).write_text(json.dumps(note))
-    except BaseException:
-        shutil.rmtree(parent, ignore_errors=True)  # cartella creata qui sopra: un backup a metà non serve
-        raise
     return root
 
 
@@ -100,7 +143,7 @@ def restore(source, device, app, folder, ui, safety=True):
         work = Path(tempfile.mkdtemp(prefix=".ripristino-", dir=source.root.parent))
     except OSError:
         work = Path(tempfile.mkdtemp(prefix=".ripristino-", dir=folder))
-    try:
+    with unfinished(work):
         stats = build_restore_set(source, work / device.udid, app, device.info_plist(), device.values)
         if stats["missing"]:
             ui.note(t("File elencati ma assenti nel backup, saltati: {n}", n=stats["missing"]))
@@ -110,8 +153,7 @@ def restore(source, device, app, folder, ui, safety=True):
             client.restore(device.udid)
         finally:
             client.ch.close()
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    discard(work)
     return {**stats, "safety": str(saved) if saved else None}
 
 

@@ -1,95 +1,135 @@
-<img src="app/icon.png" width="128" alt="">
+<p align="center">
+  <img src="docs/hero.png" alt="KeepMyChats: your WhatsApp chats, safe on your Mac and ready for your next iPhone">
+</p>
 
-# KeepMyChats: Chat Backup & Transfer
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-13%20or%20later-0F3460" alt="macOS 13 or later">
+  <img src="https://img.shields.io/badge/WhatsApp%20%26%20Business-iPhone-0F3460" alt="WhatsApp and WhatsApp Business for iPhone">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E94560" alt="MIT license"></a>
+</p>
 
-**Move your WhatsApp chats from one iPhone to another, back them up on your Mac, and read them whenever you like.**
+<p align="center">
+  <b>English</b> · <a href="README.it.md">Italiano</a>
+</p>
 
-Free, runs entirely on your Mac, no account needed. *[Leggi in italiano](README.it.md)*
+<br>
 
-![The home screen, with its four actions](docs/home.png)
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top"><br><img src="docs/icon-save.png" height="66" alt=""><br><b>Save to Mac</b><br><sub>Back up chats, photos, videos and voice messages. The phone is only read.</sub><br><br></td>
+    <td width="25%" align="center" valign="top"><br><img src="docs/icon-move.png" height="66" alt=""><br><b>Move to another iPhone</b><br><sub>Take your chats from the old iPhone to the new one.</sub><br><br></td>
+    <td width="25%" align="center" valign="top"><br><img src="docs/icon-restore.png" height="66" alt=""><br><b>Restore to iPhone</b><br><sub>Put a saved backup back, leaving your other apps alone.</sub><br><br></td>
+    <td width="25%" align="center" valign="top"><br><img src="docs/icon-read.png" height="66" alt=""><br><b>Read and export</b><br><sub>Browse and search your chats, then keep them as web pages.</sub><br><br></td>
+  </tr>
+</table>
 
-## What you can do
+<br>
 
-- **Transfer**: copy chats, photos, videos and voice messages from your old iPhone to your new one.
-- **Back up**: save the WhatsApp data of an iPhone on your Mac. The phone is only read, never changed.
-- **Restore**: put a saved backup back on an iPhone, leaving your other apps alone.
-- **Read and export**: browse chats, search messages, filter by date or type, and export them as web pages and JSON.
+<h3 align="center">It always tells you what to do next</h3>
 
-It works with WhatsApp and WhatsApp Business. The app is in English and Italian, and
-follows the language of your Mac.
+<p align="center">Connect the phone, follow the numbered steps, press one button.<br>If something is missing, KeepMyChats says what it is and how to fix it.</p>
 
-![Reading the chats in a backup](docs/chats.png)
+<p align="center"><img src="docs/transfer.png" width="820" alt="The transfer page: check the direction, prepare the new iPhone, start"></p>
 
-## Project status
+<h3 align="center">You can see where your chats are going</h3>
 
-Early version. Everything is tested with simulated phones. On a real iPhone only the connection has been tried so far:
-**backup, restore and transfer have not been confirmed yet**. Make a full backup of the destination phone in Finder
-before restoring or transferring.
+<p align="center">Every stage is on screen. Close the window and it carries on in the menu bar.<br>Cancel, and nothing half-finished is left on your Mac.</p>
 
-## What you need
+<p align="center"><img src="docs/job.png" width="820" alt="A transfer in progress, with four stages and a progress bar"></p>
 
-- a Mac with macOS 13 or later, and Python 3
-- a USB cable for each iPhone
-- Xcode Command Line Tools, to build the app (`xcode-select --install`)
+<h3 align="center">Your chats, without your phone</h3>
 
-It does not work with Android phones.
+<p align="center">Open a backup to search messages, filter by date or look through photos and documents.<br>Export what matters as web pages and JSON.</p>
 
-## Install
+<p align="center"><img src="docs/chats.png" width="820" alt="A backup open on the Mac, with the list of chats and a conversation"></p>
 
-This downloads the project and creates `KeepMyChats.app` in Applications:
+<br>
 
-    git clone https://github.com/Mission-F/KeepMyChats.git
-    cd KeepMyChats
-    ./build.sh /Applications
+## Get started
 
-## Transfer to a new iPhone
+You need a Mac with macOS 13 or later, [Python 3](https://www.python.org/downloads/) and a USB cable. In Terminal:
 
-1. On the new iPhone, install WhatsApp and sign in with the same phone number.
-2. Turn off Find My iPhone on the new phone. You can turn it back on afterwards.
-3. Check that the new phone runs the same iOS version as the old one, or a later one.
-4. Connect both iPhones, unlock them, and tap Trust.
-5. Open KeepMyChats and choose **Move to another iPhone**.
+```bash
+xcode-select --install     # Apple's build tools, only needed once
+git clone https://github.com/Mission-F/KeepMyChats.git
+cd KeepMyChats
+./build.sh /Applications
+```
 
-The chats already on the new phone are **replaced**, not merged. By default the app saves a copy of them first.
-The old phone sends its whole backup and the app keeps only WhatsApp, so this can take a while. You can close the
-window: the app carries on in the menu bar and shows its progress there.
+Then open **KeepMyChats** from Applications. The app is in English and Italian and follows the language of your Mac.
+
+> [!IMPORTANT]
+> **This is an early version.** Everything is tested with simulated phones. On a real iPhone only the connection has
+> been tried: backup, restore and transfer are not confirmed yet. Before you restore or transfer, make a full backup
+> of the destination phone in Finder.
+
+## Moving to a new iPhone
+
+1. **On the new iPhone**, install WhatsApp and sign in with the same number.
+2. **Turn off Find My iPhone** on the new phone. You can turn it back on afterwards.
+3. **Check iOS**: the new phone needs the same version as the old one, or a later one.
+4. **Connect both iPhones**, unlock them and tap *Trust*.
+5. **Open KeepMyChats** and choose *Move to another iPhone*.
+
+The chats already on the new phone are **replaced**, not merged. Unless you turn it off, the app saves a copy of them first.
 
 ## Your privacy
 
-The app uploads nothing and works offline. The one exception is up to you: opening a shared location sends its
-coordinates to Apple Maps. Backups are stored in `~/ChatBackups`.
-Unless encrypted backups are turned on for your iPhone, **anyone who can use your Mac account can read them**.
+- **Nothing is uploaded.** There is no account and no server, and it works offline. The one exception is up to you:
+  opening a location someone shared sends its coordinates to Apple Maps.
+- **Backups stay in your home folder**, in `ChatBackups`. Unless encrypted backups are turned on for your iPhone,
+  anyone who can use your Mac account can read them.
+- **Use it only with your own phones**, or with the owner's permission.
 
-Only use it with your own phones, or with the owner's permission.
+## Questions
 
-## How it works
+<details>
+<summary><b>Does it work with Android?</b></summary>
+<br>
+No. It uses the backup system built into iOS, so both phones must be iPhones.
+</details>
 
-The app uses the standard local backup built into iOS. It does not touch WhatsApp's servers or break its encryption.
+<details>
+<summary><b>Why does a backup take so long?</b></summary>
+<br>
+The iPhone always sends its whole backup. KeepMyChats keeps only WhatsApp and discards the rest as it arrives, unless you ask for the whole iPhone.
+</details>
+
+<details>
+<summary><b>How does it work?</b></summary>
+<br>
+
+It never contacts WhatsApp's servers and does not break its encryption.
 
 1. It connects over USB and asks the iPhone for a backup, the same way Finder does.
-2. iOS names each file with a hash of its location. The app recognises WhatsApp's files and discards the rest.
-3. To restore, it builds a small backup that contains only WhatsApp and is addressed to the destination phone.
-4. The iPhone restores that backup without erasing anything else, then restarts.
+2. iOS names each file with a hash of its location. The app recognises WhatsApp's files from that.
+3. To restore, it builds a small backup that contains only WhatsApp, addressed to the destination phone.
+4. The iPhone restores it without erasing anything else, then restarts.
+</details>
 
-| Folder | Contents |
+<details>
+<summary><b>I'd like to look at the code</b></summary>
+<br>
+
+| | |
 |---|---|
-| `app/` | the Mac interface, in SwiftUI |
-| `wa_transfer/device.py` | communication with the iPhone |
-| `wa_transfer/backup.py` | the iOS backup format and decryption |
-| `wa_transfer/export.py` | reading and exporting chats |
-| `app/en.lproj/` | English texts of the interface. To add a language, copy this folder |
+| `app/` | The Mac app, in SwiftUI |
+| `app/en.lproj/` | English texts of the app. Copy this folder to add a language |
+| `wa_transfer/device.py` | Communication with the iPhone |
+| `wa_transfer/backup.py` | The iOS backup format and decryption |
+| `wa_transfer/export.py` | Reading and exporting chats |
+| `wa_transfer/jobs.py` | Complete operations, shared by the app and the command line |
 | `wa_transfer/lang.py` | English texts of the engine |
-| `wa_transfer/jobs.py` | complete operations, shared by the app and the command line |
-| `tests/` | tests with made-up data and a simulated iPhone |
+| `tests/` | Tests with made-up data and a simulated iPhone |
 
-The engine also works from the command line: `python3 -m wa_transfer --help`
+The engine uses only Python's standard library, and also runs from the command line:
 
-Run the tests with `python3 -m unittest discover -s tests -t .`
+```bash
+python3 -m wa_transfer --help
+python3 -m unittest discover -s tests -t .
+```
+</details>
 
-## License
+<br>
 
-[MIT](LICENSE): free to use, change and share.
-
----
-
-KeepMyChats is an independent project, not affiliated with or endorsed by WhatsApp, Meta or Apple.
+<p align="center"><sub>Released under the <a href="LICENSE">MIT license</a>. Independent project, not affiliated with or endorsed by WhatsApp, Meta or Apple.<br>The names and messages in the pictures are made up.</sub></p>

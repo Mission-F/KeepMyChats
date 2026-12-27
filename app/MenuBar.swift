@@ -79,7 +79,7 @@ import Combine
     private func fill(_ menu: NSMenu, _ job: Job) {
         let step = job.steps.first { $0.id == job.phase }?.title ?? L("Un attimo…")
         let texts = [job.title, step + (job.progress.map { "  \(Int($0))%" } ?? ""), "", L("Apri \(appName)"),
-                     job.isWritingToPhone ? L("Non scollegare l’iPhone") : L("Annulla l’operazione")]
+                     job.isWritingToPhone ? L("Non scollegare l’iPhone") : L("Annulla l’operazione…")]
         if menu.items.isEmpty {
             for t in texts { menu.addItem(t.isEmpty ? .separator() : NSMenuItem(title: t, action: nil, keyEquivalent: "")) }
             menu.items[0].isEnabled = false
@@ -89,5 +89,9 @@ import Combine
         for (i, t) in texts.enumerated() where !t.isEmpty && menu.items[i].title != t { menu.items[i].title = t }
         menu.items[4].isEnabled = !job.isWritingToPhone
     }
-    @objc func cancel() { model.job?.cancel() }
+    /// La conferma si chiede nella finestra, dove si vede cosa si sta per annullare.
+    @objc func cancel() {
+        show()
+        model.job?.confirming = true
+    }
 }

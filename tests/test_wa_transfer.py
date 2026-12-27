@@ -1,6 +1,7 @@
 """Test senza telefono: backup sintetici e un finto iPhone che parla mobilebackup2."""
 import ast
 import contextlib
+import fcntl
 import io
 import json
 import os
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -357,6 +359,23 @@ class Jobs(Base):
         with self.assertRaises(B.BackupError):  # finito, ma senza chat
             jobs.backup(device, APP, self.tmp / "b", jobs.Reporter())
         self.assertEqual(list((self.tmp / "b").iterdir()), [])
+
+    def test_leftovers_are_removed(self):
+        def folder(name, mark=True, age=60):
+            path = self.tmp / "b" / name
+            (path / "UDID").mkdir(parents=True)
+            (path / "UDID/file").write_bytes(b"x")
+            if mark:
+                (path / jobs.MARK).touch()
+                os.utime(path / jobs.MARK, (time.time() - age,) * 2)
+            return path
+        dead, done, fresh, busy = folder("dead"), folder("done", mark=False), folder("fresh", age=0), folder("busy")
+        inner = folder("done/.ripristino-x")
+        with open(busy / jobs.MARK) as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            jobs.clean(self.tmp / "b", self.tmp / "non-esiste")
+            self.assertEqual([p.exists() for p in (dead, done, fresh, busy, inner)], [False, True, True, True, False])
+        self.assertTrue((done / "UDID/file").exists())
 
     def test_history_and_locate(self):
         root = make_backup(self.tmp / "b/2026/UDID", self.tmp)

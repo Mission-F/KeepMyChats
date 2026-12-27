@@ -17,6 +17,8 @@ enum Page: String, CaseIterable, Identifiable {
     @Published var progress: Double?
     @Published var notes: [String] = []
     @Published var savedPath: String?
+    @Published var confirming = false
+    @Published var cleaning = false
     let started = Date()
     private var process: EngineProcess?
     private var activity: NSObjectProtocol?
@@ -42,6 +44,7 @@ enum Page: String, CaseIterable, Identifiable {
             if case .running = self.state { self.state = .failed(problem ?? L("Il motore si è interrotto.")) }
             if let a = self.activity { ProcessInfo.processInfo.endActivity(a); self.activity = nil }
             self.process = nil
+            self.cleaning = false
             onEnd()
         })
     }
@@ -49,7 +52,10 @@ enum Page: String, CaseIterable, Identifiable {
     private func handle(_ line: Line) {
         if case .cancelled = state { return }
         switch line.head.event {
-        case "phase": phase = line.head.key ?? ""; progress = nil
+        case "phase":
+            phase = line.head.key ?? ""
+            progress = nil
+            if isWritingToPhone { confirming = false }
         case "progress": progress = line.head.value
         case "note": if let t = line.head.text { notes.append(t) }
         case "saved": savedPath = line.head.path
@@ -65,6 +71,8 @@ enum Page: String, CaseIterable, Identifiable {
 
     func cancel() {
         guard isRunning, !isWritingToPhone else { return }
+        confirming = false
+        cleaning = true
         state = .cancelled
         process?.stop()
     }

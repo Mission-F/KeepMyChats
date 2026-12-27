@@ -63,6 +63,8 @@ def devices(req):
 
 
 def history(req):
+    extra = [Path(p).parent for p in req.get("extra", [])]
+    jobs.clean(Path(req["folder"]), jobs.FINDER_DIR, *extra)
     return jobs.history(req["folder"], req.get("extra", []))
 
 
@@ -134,8 +136,13 @@ COMMANDS = {"devices": devices, "history": history, "locate": locate, "backup": 
             "transfer": transfer, "export": export_chats, "view": view}
 
 
+def stop(*_):
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # un secondo segnale non deve fermare la pulizia
+    sys.exit(1)
+
+
 def main():
-    signal.signal(signal.SIGTERM, lambda *a: sys.exit(1))  # così le pulizie nei finally vengono eseguite
+    signal.signal(signal.SIGTERM, stop)
     try:
         req = json.loads(sys.stdin.readline())
         emit("result", **COMMANDS[req["cmd"]](req))

@@ -49,7 +49,14 @@ import SwiftUI
             await pause(0.25)
             let m = bar.item?.menu?.items.map { $0.title + ($0.isEnabled ? "" : " (spento)") }.joined(separator: " | ") ?? "-"
             print("finestra=\(w.isVisible) dock=\(NSApp.activationPolicy() == .regular) barra=\(bar.item?.button?.title ?? "-") menu=\(m)")
-            if cancelling, i == 2 { bar.cancel() }
+            if cancelling, i == 2 {
+                bar.cancel()
+                await pause(0.8)
+                print("conferma=\(model.job!.confirming) in corso=\(model.job!.isRunning) avviso=\(w.attachedSheet != nil)")
+                model.job!.cancel()
+                await pause(0.8)
+                print("annullato: in corso=\(model.job!.isRunning) avviso=\(w.attachedSheet != nil)")
+            }
             if !bar.isActive { return }
             if model.job?.isRunning != true { break }
         }
