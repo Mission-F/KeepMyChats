@@ -1,9 +1,10 @@
 #!/bin/zsh
 # Crea l'app. Uso: ./build.sh [cartella di uscita] [opzioni per swiftc]
+# Variabili, usate da release.sh: ARCHS="arm64 x86_64", PYTHON=<cartella di Python da includere>
 set -e
 name=KeepMyChats   # unico punto in cui cambiare il nome dell'app
 id=local.${${name:l}// /-}
-here=${0:A:h}; out=${1:-$here}; [[ $# -gt 0 ]] && shift
+here=${0:A:h}; out=${${1:-$here}:A}; [[ $# -gt 0 ]] && shift
 work=$(mktemp -d); trap 'rm -rf $work' EXIT
 app="$work/$name.app"; mkdir -p "$app"/Contents/{MacOS,Resources/engine/wa_transfer}
 cat > "$app"/Contents/Info.plist <<P
@@ -31,8 +32,14 @@ if [[ ! -f $here/app/icon.icns ]]; then
   iconutil -c icns $work/icon.iconset -o $here/app/icon.icns
 fi
 cp $here/app/icon.icns "$app"/Contents/Resources/icon.icns
-swiftc -O -parse-as-library -target $(uname -m)-apple-macos13.0 "$@" -o "$app"/Contents/MacOS/App \
-  $here/app/{Main,Model,Engine,Theme,Pages,Viewer,MenuBar,Snapshot}.swift
+[[ -n $PYTHON ]] && cp -R $PYTHON "$app"/Contents/Resources/python
+cd $here/app   # percorsi relativi, così nell'app non finisce quello di chi la crea
+for a in ${=ARCHS:-$(uname -m)}; do
+  swiftc -O -parse-as-library -target $a-apple-macos13.0 "$@" -o $work/App-$a \
+    {Main,Model,Engine,Theme,Pages,Viewer,MenuBar,Snapshot}.swift &
+done
+for j in ${(k)jobstates}; do wait %$j; done
+lipo -create $work/App-* -output "$app"/Contents/MacOS/App
 codesign --force --sign - "$app"
 mkdir -p $out; rm -rf "$out/$name.app"; mv "$app" "$out/"
 echo "Creata: $out/$name.app"

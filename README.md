@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip"><img src="https://img.shields.io/badge/Download%20for%20Mac-E94560?style=for-the-badge&logo=apple&logoColor=white" height="40" alt="Download for Mac"></a>
+</p>
+
+<p align="center">
   <b>English</b> · <a href="README.it.md">Italiano</a>
 </p>
 
@@ -45,18 +49,47 @@
 
 <br>
 
-## Get started
+## Install
 
-You need a Mac with macOS 13 or later, [Python 3](https://www.python.org/downloads/) and a USB cable. In Terminal:
+1. **[Download KeepMyChats](https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip)** (25 MB). It works on Apple silicon and Intel Macs with macOS 13 or later, and needs nothing else.
+2. **Open the zip** and drag KeepMyChats to your Applications folder.
+3. **Open the app.** The first time, macOS will block it: see below.
+
+The app is in English and Italian and follows the language of your Mac.
+
+### The first time you open it
+
+macOS warns that it cannot verify the app. That is because KeepMyChats is not signed with a paid Apple developer account, so Apple has not checked it. You only need to do this once per version:
+
+- **macOS 15 or later:** close the warning, open *System Settings → Privacy & Security*, scroll down and click **Open Anyway**.
+- **macOS 13 or 14:** right-click the app, choose **Open**, then **Open** again.
+
+Do this only with a copy downloaded from this page. If you would rather not, you can build the app yourself from the code.
+
+<details>
+<summary><b>Install with Homebrew</b></summary>
+<br>
 
 ```bash
-xcode-select --install     # Apple's build tools, only needed once
+brew install --cask mission-f/tap/keepmychats
+```
+
+The first time you open it, macOS shows the same warning.
+</details>
+
+<details>
+<summary><b>Build it from the code</b></summary>
+<br>
+
+You need [Python 3](https://www.python.org/downloads/) and Apple's build tools. In Terminal:
+
+```bash
+xcode-select --install     # only needed once
 git clone https://github.com/Mission-F/KeepMyChats.git
 cd KeepMyChats
 ./build.sh /Applications
 ```
-
-Then open **KeepMyChats** from Applications. The app is in English and Italian and follows the language of your Mac.
+</details>
 
 > [!IMPORTANT]
 > **This is an early version.** Everything is tested with simulated phones. On a real iPhone only the connection has
@@ -120,6 +153,7 @@ It never contacts WhatsApp's servers and does not break its encryption.
 | `wa_transfer/export.py` | Reading and exporting chats |
 | `wa_transfer/jobs.py` | Complete operations, shared by the app and the command line |
 | `wa_transfer/lang.py` | English texts of the engine |
+| `build.sh`, `release.sh` | Build the app for this Mac, or the version to download |
 | `tests/` | Tests with made-up data and a simulated iPhone |
 
 The engine uses only Python's standard library, and also runs from the command line:

@@ -33,7 +33,8 @@ struct EngineError: LocalizedError {
 
     private static let python: String? = {
         let fm = FileManager.default
-        var list = ["/usr/local/bin/python3", "/opt/homebrew/bin/python3",
+        // La versione da scaricare ha già Python al suo interno.
+        var list = [Bundle.main.resourceURL!.appendingPathComponent("python/bin/python3").path, "/usr/local/bin/python3", "/opt/homebrew/bin/python3",
                     "/Library/Frameworks/Python.framework/Versions/Current/bin/python3"]
         // Senza gli strumenti Apple, /usr/bin/python3 aprirebbe solo una finestra d'installazione.
         if fm.fileExists(atPath: "/Library/Developer/CommandLineTools/usr/bin/python3") { list.append("/usr/bin/python3") }
@@ -52,7 +53,7 @@ struct EngineError: LocalizedError {
         if let demo = ProcessInfo.processInfo.environment["MMC_DEMO"] { path = demo + ":" + path; module = "demo_bridge" }
         #endif
         process.executableURL = URL(fileURLWithPath: python)
-        process.arguments = ["-B", "-m", module]
+        process.arguments = ["-B", "-s", "-m", module]
         process.currentDirectoryURL = FileManager.default.temporaryDirectory
         var env = ProcessInfo.processInfo.environment
         env["PYTHONPATH"] = path
