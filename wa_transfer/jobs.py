@@ -16,6 +16,7 @@ from .lang import t
 
 DEFAULT_DIR = Path.home() / "ChatBackups"
 FINDER_DIR = Path.home() / "Library/Application Support/MobileSync/Backup"
+LOG = Path.home() / "Library/Logs/KeepMyChats.log"
 NOTE = "riepilogo.json"  # dati riassuntivi accanto al backup
 
 MARK = ".in-corso"  # presente solo finché il contenuto della cartella è incompleto
@@ -63,6 +64,35 @@ def clean(*folders):
                         discard(mark.parent)
 
 
+def write_log(what, device, client, error=None):
+    """Registro dell'ultima operazione, solo sul Mac: passaggi e numeri, mai nomi o contenuti di file."""
+    with contextlib.suppress(Exception):  # il registro non deve mai far fallire l'operazione
+        _write_log(what, device, client, error)
+
+
+def _write_log(what, device, client, error):
+    lines = [f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} {what}: {'errore: ' + str(error) if error else 'riuscito'}",
+             f"iOS {device.values.get('ProductVersion')} {device.values.get('ProductType')}",
+             f"salvati {client.received}, scartati {client.discarded}, "
+             f"dichiarati {sum(map(len, client.ghosts.values()))}, non inviati dall'iPhone {len(client.remote_errors)}",
+             *(f"  {name} x{n}" for name, n in client.steps[-400:])]
+    LOG.parent.mkdir(parents=True, exist_ok=True)
+    LOG.write_text("\n".join(lines) + "\n")
+
+
+@contextlib.contextmanager
+def session(what, device, client):
+    """Chiude il collegamento e annota com'è andata."""
+    try:
+        yield
+        write_log(what, device, client)
+    except BaseException as e:
+        write_log(what, device, client, e or type(e).__name__)
+        raise
+    finally:
+        client.ch.close()
+
+
 class Reporter:
     def phase(self, key, text):
         pass
@@ -93,10 +123,8 @@ def backup(device, app, folder, ui, full=False, safety=False):
         ui.phase("copia" if safety else "backup",
                  t("Copia di sicurezza di {name}" if safety else "Backup di {name}", name=device.values.get("DeviceName")))
         client = device.backup2(parent, None if full else receive_filter(app), ui.progress)
-        try:
+        with session("backup", device, client):
             client.backup()
-        finally:
-            client.ch.close()
         for e in client.remote_errors[:5]:
             ui.note(t("Avviso dall'iPhone: {text}", text=e))
         if not has_chats(root, app):
@@ -149,10 +177,8 @@ def restore(source, device, app, folder, ui, safety=True):
             ui.note(t("File elencati ma assenti nel backup, saltati: {n}", n=stats["missing"]))
         ui.phase("ripristino", t("Scrivo le chat su {name}", name=device.values.get("DeviceName")))
         client = device.backup2(work, None, ui.progress)
-        try:
+        with session("ripristino", device, client):
             client.restore(device.udid)
-        finally:
-            client.ch.close()
     discard(work)
     return {**stats, "safety": str(saved) if saved else None}
 

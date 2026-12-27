@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.it.md">Italiano</a>
+  <b>English</b> · <a href="README.it.md">Italiano</a> · <a href="https://keepmychats.pages.dev">Website</a>
 </p>
 
 <br>
@@ -92,9 +92,8 @@ cd KeepMyChats
 </details>
 
 > [!IMPORTANT]
-> **This is an early version.** Everything is tested with simulated phones. On a real iPhone only the connection has
-> been tried: backup, restore and transfer are not confirmed yet. Before you restore or transfer, make a full backup
-> of the destination phone in Finder.
+> **This is an early version.** Backup works on a real iPhone. Restore and transfer have only been tested with
+> simulated phones. Before you use them, make a full backup of the destination phone in Finder.
 
 ## Moving to a new iPhone
 
@@ -154,6 +153,7 @@ It never contacts WhatsApp's servers and does not break its encryption.
 | `wa_transfer/jobs.py` | Complete operations, shared by the app and the command line |
 | `wa_transfer/lang.py` | English texts of the engine |
 | `build.sh`, `release.sh` | Build the app for this Mac, or the version to download |
+| `site/` | The website |
 | `tests/` | Tests with made-up data and a simulated iPhone |
 
 The engine uses only Python's standard library, and also runs from the command line:

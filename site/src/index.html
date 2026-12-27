@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="{{en||it}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KeepMyChats: {{WhatsApp backup and transfer for Mac||backup e trasferimento WhatsApp per Mac}}</title>
+<meta name="description" content="{{Save your WhatsApp chats from iPhone to your Mac, move them to a new iPhone, read and search them. Free, open source, nothing is uploaded.||Salva le chat WhatsApp dall'iPhone al Mac, portale su un nuovo iPhone, leggile e cerca nei messaggi. Gratis, open source, nulla finisce online.}}">
+<link rel="canonical" href="@SITE@/{{||it/}}">
+<link rel="alternate" hreflang="en" href="@SITE@/"><link rel="alternate" hreflang="it" href="@SITE@/it/"><link rel="alternate" hreflang="x-default" href="@SITE@/">
+<meta property="og:title" content="KeepMyChats"><meta property="og:type" content="website"><meta property="og:url" content="@SITE@/{{||it/}}">
+<meta property="og:description" content="{{Your WhatsApp chats, safe on your Mac and ready for your next iPhone.||Le tue chat WhatsApp, al sicuro sul Mac e pronte per il prossimo iPhone.}}">
+<meta property="og:image" content="@SITE@/img/og-{{en||it}}.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F3460">
+<link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png">
+<link rel="stylesheet" href="/style.css?@V@">
+<script src="/app.js?@V@" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="defs"><defs>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 5h3"/></symbol>
+<symbol id="i-mac" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.6"/><path d="M2 18.5h20"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 4v-4h-.5A2.5 2.5 0 0 1 4 13.5zM8 8.700h8M8 12h5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.500a13 13 0 0 1 18 0M6.200 13a8.500 8.500 0 0 1 11.600 0M9.300 16.400a4 4 0 0 1 5.400 0M12 19.500h.01"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">{{Skip to content||Vai al contenuto}}</a>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="/img/icon.png" width="36" height="36" alt="">KeepMyChats</a>
+  <nav aria-label="{{Sections||Sezioni}}"><a href="#what">{{What it does||Cosa fa}}</a><a href="#privacy">Privacy</a><a href="#move">{{New iPhone||Nuovo iPhone}}</a><a href="#faq">{{Questions||Domande}}</a></nav>
+  <a class="lang" data-lang="{{it||en}}" href="{{/it/||/}}" hreflang="{{it||en}}" lang="{{it||en}}">{{Italiano||English}}</a>
+  <a class="btn small" href="#get">{{Download||Scarica}}</a>
+  <i class="bar" aria-hidden="true"></i>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="float" aria-hidden="true"></div>
+  <div class="hero-in">
+    <div class="pitch">
+      <h1>{{Keep the chats you’d hate to lose||Le chat a cui tieni, al sicuro}}</h1>
+      <p>{{KeepMyChats copies WhatsApp from your iPhone to your Mac, and carries it to your next iPhone. It’s free, and nothing goes online.||KeepMyChats copia WhatsApp dall’iPhone al Mac e lo porta sul tuo prossimo iPhone. È gratis e nulla finisce online.}}</p>
+      <p class="row"><a class="btn big" href="@ZIP@"><svg><use href="#i-down"/></svg>{{Download for Mac||Scarica per Mac}}</a><a class="btn ghost" href="#what">{{See what it does||Guarda cosa fa}}</a></p>
+      <p class="fine">{{Mac with macOS 13 or later · 25 MB · open source||Mac con macOS 13 o successivo · 25 MB · open source}}</p>
+    </div>
+    <div class="stage" id="stage">
+      <p class="hint" id="hint">{{Drag a message onto the Mac, or just tap it||Trascina un messaggio sul Mac, o toccalo}}</p>
+      <div class="phone"><div class="screen"><div class="who"><b>{{Mum||Mamma}}</b><span>iPhone</span></div><div class="msgs" id="from"></div></div></div>
+      <div class="mac" id="mac"><div class="lid"><div class="win">
+        <div class="dots"><i></i><i></i><i></i><b>KeepMyChats</b></div>
+        <div class="slots" id="to"></div>
+        <div class="meter"><span id="count" aria-live="polite"></span><div><i id="fill"></i></div></div>
+      </div></div><div class="base"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="what" id="what">
+  <h2>{{What would you like to do?||Cosa vuoi fare?}}</h2>
+  <div class="tabs" role="tablist" aria-label="{{Features||Funzioni}}">
+    <button role="tab" id="t0" aria-controls="panel" data-img="home" data-a="phone" data-b="mac" data-k="rose"><span class="orbs"></span><b>{{Save to Mac||Salva sul Mac}}</b><span>{{Chats, photos, videos and voice messages. Your iPhone is only read, never changed.||Chat, foto, video e messaggi vocali. L’iPhone viene solo letto, mai modificato.}}</span></button>
+    <button role="tab" id="t1" aria-controls="panel" data-img="transfer" data-a="phone" data-b="phone" data-k="dusk"><span class="orbs"></span><b>{{Move to another iPhone||Passa a un altro iPhone}}</b><span>{{The app checks both phones and tells you what’s missing before it starts.||L’app controlla i due telefoni e ti dice cosa manca prima di iniziare.}}</span></button>
+    <button role="tab" id="t2" aria-controls="panel" data-img="job" data-a="mac" data-b="phone" data-k="lime"><span class="orbs"></span><b>{{Restore to iPhone||Ripristina su iPhone}}</b><span>{{Put a saved backup back on a phone. Your other apps stay as they are.||Rimetti un backup sul telefono. Le altre app restano come sono.}}</span></button>
+    <button role="tab" id="t3" aria-controls="panel" data-img="chats" data-a="chat" data-k="tide"><span class="orbs"></span><b>{{Read and export||Leggi ed esporta}}</b><span>{{Open a backup without the phone. Keep what matters as web pages.||Apri un backup senza telefono. Conserva quello che ti serve come pagine web.}}</span></button>
+  </div>
+  <div class="window" id="panel" role="tabpanel"><i></i><i></i><i></i><img id="shot" src="/img/home-{{en||it}}.jpg" width="1600" height="1067" alt=""></div>
+</section>
+
+<section class="wifi" id="privacy">
+  <div>
+    <h2>{{Go on, turn off the Wi-Fi||Prova a spegnere il Wi-Fi}}</h2>
+    <p id="wtext" aria-live="polite" data-on="{{Your messages travel along the cable, from your phone to your Mac. There’s no account and no server.||I messaggi viaggiano nel cavo, dal telefono al Mac. Non ci sono account né server.}}" data-off="{{Still going. Nothing was ever online, so there’s nothing to miss.||Continua lo stesso. Nulla passava da internet, quindi non cambia niente.}}"></p>
+    <button class="switch" id="wswitch" role="switch" aria-checked="true"><svg><use href="#i-wifi"/></svg><i></i><span>Wi-Fi</span></button>
+  </div>
+  <div class="wire" aria-hidden="true"><svg class="dev"><use href="#i-phone"/></svg><div class="cable"><i></i><i></i><i></i><i></i></div><svg class="dev"><use href="#i-mac"/></svg></div>
+  <p class="fine">{{One exception, and it’s up to you: opening a location from a chat sends its coordinates to Apple Maps. Backups sit in your home folder, and anyone who can use your Mac account can read them unless your iPhone encrypts its backups.||Un’eccezione, che dipende da te: se apri una posizione da una chat, le coordinate vanno a Mappe di Apple. I backup restano nella tua cartella Inizio: può leggerli chi usa il tuo account sul Mac, a meno che l’iPhone non codifichi i backup.}}</p>
+</section>
+
+<section class="find" id="find">
+  <div><h2>{{Find that one message||Ritrova quel messaggio}}</h2>
+  <p>{{Search years of chats from your Mac. Try it on this sample one.||Cerca in anni di chat dal tuo Mac. Prova con questa di esempio.}}</p>
+  <label for="q">{{Search messages||Cerca nei messaggi}}</label><input id="q" type="search" autocomplete="off" placeholder="{{Type a word||Scrivi una parola}}">
+  <div class="chips" id="chips"></div></div>
+  <div class="thread"><p id="hits" aria-live="polite"></p><div id="thread"></div></div>
+</section>
+
+<section class="move" id="move">
+  <h2>{{New iPhone? Five things to do||Nuovo iPhone? Cinque cose da fare}}</h2>
+  <div class="trip" aria-hidden="true"><svg class="dev"><use href="#i-phone"/></svg><div class="path"><i id="walk"><b></b><b></b><b></b></i></div><svg class="dev"><use href="#i-phone"/></svg></div>
+  <ol id="steps">
+    <li><button aria-pressed="false"><b>{{Install WhatsApp on the new iPhone||Installa WhatsApp sul nuovo iPhone}}</b><span>{{Sign in with the same number.||Accedi con lo stesso numero.}}</span></button></li>
+    <li><button aria-pressed="false"><b>{{Turn off Find My iPhone||Disattiva «Trova il mio iPhone»}}</b><span>{{On the new one. Turn it back on at the end.||Sul nuovo. Potrai riattivarlo alla fine.}}</span></button></li>
+    <li><button aria-pressed="false"><b>{{Check iOS||Controlla iOS}}</b><span>{{Same version as the old phone, or later.||Stessa versione del vecchio, o successiva.}}</span></button></li>
+    <li><button aria-pressed="false"><b>{{Connect both phones||Collega i due telefoni}}</b><span>{{Unlock them and tap Trust.||Sbloccali e tocca Autorizza.}}</span></button></li>
+    <li><button aria-pressed="false"><b>{{Press Transfer chats||Premi Trasferisci le chat}}</b><span>{{The iPhone restarts by itself.||L’iPhone si riavvia da solo.}}</span></button></li>
+  </ol>
+  <p class="fine">{{Chats already on the new iPhone are replaced, not merged. Unless you turn it off, the app saves a copy of them first.||Le chat già presenti sul nuovo iPhone vengono sostituite, non unite. Se non lo disattivi, l’app ne salva prima una copia.}}</p>
+</section>
+
+<section class="get" id="get">
+  <div>
+    <h2>{{Get KeepMyChats||Scarica KeepMyChats}}</h2>
+    <p>{{For Apple silicon and Intel Macs, macOS 13 or later. Nothing else to install, nothing to pay.||Per Mac con chip Apple e Intel, da macOS 13 in poi. Niente altro da installare, niente da pagare.}}</p>
+    <p class="row"><a class="btn big sun" href="@ZIP@"><svg><use href="#i-down"/></svg>{{Download for Mac||Scarica per Mac}}</a><a class="btn ghost" href="https://github.com/Mission-F/KeepMyChats">{{Code on GitHub||Codice su GitHub}}</a></p>
+    <p class="away" id="away" hidden>{{You’re not on a Mac right now.||Ora non sei su un Mac.}} <button class="link" data-copy="@SITE@/{{||it/}}">{{Copy the link for later||Copia il link per dopo}}</button></p>
+    <div class="brew"><code>brew install --cask mission-f/tap/keepmychats</code><button data-copy="brew install --cask mission-f/tap/keepmychats">{{Copy||Copia}}</button></div>
+  </div>
+  <div class="gate">
+    <h3>{{The first time, macOS will stop you||La prima volta macOS ti fermerà}}</h3>
+    <p>{{KeepMyChats isn’t signed with a paid Apple developer account, so Apple hasn’t checked it. Continue only with a copy you downloaded from here or from GitHub.||KeepMyChats non è firmata con un account sviluppatore Apple a pagamento, quindi Apple non l’ha controllata. Prosegui solo con una copia scaricata da qui o da GitHub.}}</p>
+    <div class="seg" role="group" aria-label="{{Your macOS version||La tua versione di macOS}}"><button aria-pressed="true" data-os="a">{{macOS 15 or later||macOS 15 o successivo}}</button><button aria-pressed="false" data-os="b">{{macOS 13 or 14||macOS 13 o 14}}</button></div>
+    <ol data-for="a"><li>{{Close the warning||Chiudi l’avviso}}</li><li>{{Open System Settings, then Privacy & Security||Apri Impostazioni di Sistema, poi Privacy e sicurezza}}</li><li>{{Scroll down and click Open Anyway||Scorri in basso e fai clic su Apri comunque}}</li></ol>
+    <ol data-for="b" hidden><li>{{Right-click the app||Fai clic destro sull’app}}</li><li>{{Choose Open||Scegli Apri}}</li><li>{{Click Open again||Fai di nuovo clic su Apri}}</li></ol>
+  </div>
+  <p class="early"><b>{{This is an early version.||È una prima versione.}}</b> {{Restoring and transferring have only been tested with simulated phones. Before you try them, make a full backup of the destination iPhone in Finder.||Ripristino e trasferimento sono stati provati solo con telefoni simulati. Prima di usarli, fai un backup completo dell’iPhone di destinazione con il Finder.}}</p>
+</section>
+
+<section class="faq" id="faq">
+  <h2>{{Questions||Domande}}</h2>
+  <div>
+  <details><summary>{{Does it work with Android?||Funziona con Android?}}</summary><p>{{No. It uses the backup system built into iOS, so both phones must be iPhones.||No. Usa il sistema di backup di iOS, quindi entrambi i telefoni devono essere iPhone.}}</p></details>
+  <details><summary>{{Does it work with WhatsApp Business?||Funziona con WhatsApp Business?}}</summary><p>{{Yes. Pick WhatsApp or Business at the top of the app.||Sì. In alto nell’app scegli WhatsApp o Business.}}</p></details>
+  <details><summary>{{Why does a backup take a while?||Perché un backup richiede tempo?}}</summary><p>{{The iPhone always sends everything it holds. KeepMyChats keeps WhatsApp and discards the rest as it arrives. You can close the window: it carries on in the menu bar.||L’iPhone invia sempre tutto il suo contenuto. KeepMyChats conserva WhatsApp e scarta il resto man mano che arriva. Puoi chiudere la finestra: continua nella barra dei menu.}}</p></details>
+  <details><summary>{{Is it made by WhatsApp or Apple?||È fatta da WhatsApp o da Apple?}}</summary><p>{{No. It’s an independent project, not affiliated with or endorsed by WhatsApp, Meta or Apple.||No. È un progetto indipendente, non affiliato a WhatsApp, Meta o Apple, né approvato da loro.}}</p></details>
+  <details><summary>{{What’s the catch?||Dov’è la fregatura?}}</summary><p>{{There isn’t one: no ads, no paid version, and the code is public under the MIT license.||Non c’è: niente pubblicità, niente versione a pagamento, e il codice è pubblico con licenza MIT.}}</p></details>
+  </div>
+</section>
+</main>
+
+<footer><a class="brand" href="#top"><img src="/img/icon.png" width="36" height="36" alt="">KeepMyChats</a>
+<nav aria-label="{{Links||Link}}"><a href="https://github.com/Mission-F/KeepMyChats">GitHub</a><a href="https://github.com/Mission-F/KeepMyChats/releases">{{Versions||Versioni}}</a><a href="https://github.com/Mission-F/KeepMyChats/issues">{{Report a problem||Segnala un problema}}</a></nav>
+<p>{{Independent project, not affiliated with WhatsApp, Meta or Apple. Names and messages shown here are made up. This site has no cookies and no trackers.||Progetto indipendente, non affiliato a WhatsApp, Meta o Apple. Nomi e messaggi mostrati qui sono inventati. Questo sito non usa cookie né tracciamento.}}</p></footer>
+</body>
+</html>

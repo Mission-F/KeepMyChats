@@ -5,3 +5,5 @@ __pycache__/
 *.app
 app/icon.icns
 dist/
+site/dist/
+.wrangler/

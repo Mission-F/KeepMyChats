@@ -147,6 +147,16 @@ class FakePhone(threading.Thread):
         assert reply[0] == "DLMessageStatusResponse", reply
         return reply[1], reply[3]
 
+    def tree(self, folder):
+        """Tutti i file sotto `folder` secondo il Mac: {percorso: dimensione}."""
+        out = {}
+        for name, e in self.ask("DLContentsOfDirectory", folder)[1].items():
+            if e["DLFileType"] == "DLFileTypeDirectory":
+                out.update(self.tree(f"{folder}/{name}"))
+            else:
+                out[f"{folder}/{name}"] = e["DLFileSize"]
+        return out
+
     def upload(self, files):
         self.ch.send(["DLMessageUploadFiles", {}, 50.0])
         s = self.ch.sock
@@ -179,6 +189,9 @@ class Base(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.tmp = Path(t.name)
+        log = mock.patch.object(jobs, "LOG", self.tmp / "log/KeepMyChats.log")
+        log.start()
+        self.addCleanup(log.stop)
 
     def drive(self, phone, action):
         try:
@@ -277,8 +290,16 @@ class Protocol(Base):
             assert ph.ask("DLMessageCreateDirectory", "UDID/Snapshot")[0] == 0
             assert ph.upload([*files, ("/x", "UDID/Snapshot/Manifest.db", b"db")]) == 0
             moves = {rel: rel.replace("Snapshot/", "") for _, rel, _ in files}
+            sizes = {rel.replace("Snapshot/", ""): len(x) for _, rel, x in files}
             assert ph.ask("DLMessageMoveItems", moves)[0] == 0
             assert "Manifest.db" in ph.ask("DLContentsOfDirectory", "UDID/Snapshot")[1]
+            # Come l'iPhone vero: ogni file dell'indice deve risultare sul Mac, o il backup fallisce (MBErrorDomain/205).
+            seen = ph.tree("UDID")
+            missing = [rel for rel in moves.values() if seen.get(rel) != sizes[rel]]
+            assert not missing, f"205: Manifest references files not in backup {missing}"
+            assert not [p for p in seen if p.startswith("UDID/Snapshot/") and len(p.rsplit("/")[-1]) == 40]
+            assert ph.ask("DLMessageRemoveItems", ["UDID/Snapshot"])[0] == 0
+            assert not [p for p in ph.tree("UDID") if "Snapshot" in p]
             ph.finish()
         phone = FakePhone(self, script)
         client = phone.client(self.tmp, B.receive_filter(APP))
@@ -289,6 +310,11 @@ class Protocol(Base):
         self.assertNotIn(B.file_id(B.HOME, "Library/SMS/sms.db"), saved)
         self.assertNotIn(B.file_id("KeychainDomain", "keychain-backup.plist"), saved)
         self.assertEqual(client.discarded, 2)
+        device = mock.Mock(values={"ProductVersion": "27.3.1", "ProductType": "iPhone19,7"})
+        jobs.write_log("backup", device, client)
+        text = jobs.LOG.read_text()
+        self.assertIn("scartati 2, dichiarati 2", text)
+        self.assertNotRegex(text, r"[0-9a-f]{40}|sms|Media")
 
     def test_restore_serves_files_and_reports_missing(self):
         (self.tmp / "UDID").mkdir()

@@ -95,6 +95,10 @@ def _tls(sock, pair):
     return ctx.wrap_socket(sock)
 
 
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
 class PlistChannel:
     """Messaggi plist preceduti dalla lunghezza a 32 bit big-endian."""
 
@@ -223,6 +227,10 @@ class Backup2:
         self.progress = progress or (lambda pct: None)
         self.received = self.discarded = 0
         self.remote_errors = []
+        # File scartati dal filtro: {cartella: {nome: (dimensione, data)}}. Alla fine l'iPhone confronta l'elenco
+        # dei file sul Mac con il suo indice e, se ne manca uno, annulla il backup (MBErrorDomain/205).
+        self.ghosts = {}
+        self.steps = []                               # [messaggio, quante volte di seguito]: per il registro
         self._handshake()
 
     def _handshake(self):
@@ -279,6 +287,10 @@ class Backup2:
         while True:
             msg = self.ch.recv()
             name = msg[0]
+            if self.steps and self.steps[-1][0] == name:
+                self.steps[-1][1] += 1
+            else:
+                self.steps.append([name, 1])
             if name == "DLMessageProcessMessage":
                 result = msg[1]
                 if result.get("ErrorCode"):
@@ -328,13 +340,13 @@ class Backup2:
             if not n:
                 break
             rel = recv_exact(self.ch.sock, n).decode()
-            out = None
+            out, path, size = None, self._path(rel), 0
             if self.keep is None or self.keep(device_path, rel):
                 if shutil.disk_usage(self.root).free < MIN_FREE:
                     raise DeviceError(t("spazio insufficiente sul disco del Mac"))
-                path = self._path(rel)
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.unlink(missing_ok=True)
+                self._ghost_pop(path)
                 out = open(path, "wb")
                 self.received += 1
             else:
@@ -346,17 +358,32 @@ class Backup2:
                     if code != CODE_DATA:
                         text = recv_exact(self.ch.sock, left)
                         if code == CODE_REMOTE_ERROR:
+                            size = None  # non inviato: non va dichiarato come presente
                             self.remote_errors.append(f"{device_path}: {text.decode('utf-8', 'replace')}")
                         break
                     while left:
                         block = recv_exact(self.ch.sock, min(CHUNK, left))
                         left -= len(block)
+                        size += len(block)
                         if out:
                             out.write(block)
             finally:
                 if out:
                     out.close()
+            if out is None and size is not None:
+                self.ghosts.setdefault(path.parent, {})[path.name] = (size, _now())
         self._status()
+
+    def _ghost_pop(self, path):
+        """Dimentica il file scartato `path`; restituisce i suoi dati, o None."""
+        names = self.ghosts.get(path.parent, {})
+        entry = names.pop(path.name, None)
+        if entry and not names:
+            del self.ghosts[path.parent]
+        return entry
+
+    def _ghosts_below(self, path):
+        return [d for d in self.ghosts if d == path or path in d.parents]
 
     def _free_space(self, msg):
         free = shutil.disk_usage(self.root).free
@@ -365,7 +392,11 @@ class Backup2:
         self._status(0, None, max(free, 1 << 42) if self.keep else free)
 
     def _list_dir(self, msg):
-        out, path = {}, self._path(msg[1])
+        path = self._path(msg[1])
+        out = {name: {"DLFileType": "DLFileTypeRegular", "DLFileSize": size, "DLFileModificationDate": date}
+               for name, (size, date) in self.ghosts.get(path, {}).items()}
+        out.update({d.name: {"DLFileType": "DLFileTypeDirectory", "DLFileSize": 0, "DLFileModificationDate": _now()}
+                    for d in self.ghosts if d.parent == path})
         if path.is_dir():
             for e in os.scandir(path):
                 st = e.stat()
@@ -382,6 +413,9 @@ class Backup2:
     def _delete(self, path):
         if path == self.root:
             raise DeviceError(t("rimozione della cartella di backup rifiutata"))
+        if not self._ghost_pop(path) and path.is_dir():
+            for d in self._ghosts_below(path):
+                del self.ghosts[d]
         if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
         else:
@@ -390,11 +424,18 @@ class Backup2:
     def _move(self, msg):
         for src, dst in msg[1].items():
             a, b = self._path(src), self._path(dst)
-            if a.exists():
+            ghost = self._ghost_pop(a)
+            if ghost:
                 self._delete(b)
+                self.ghosts.setdefault(b.parent, {})[b.name] = ghost
+            elif a.exists():
+                self._delete(b)
+                if a.is_dir():
+                    for d in self._ghosts_below(a):
+                        self.ghosts[b / d.relative_to(a)] = self.ghosts.pop(d)
                 b.parent.mkdir(parents=True, exist_ok=True)
                 os.replace(a, b)
-            elif self.keep is None:  # col filtro attivo è normale che manchi: l'abbiamo scartato
+            elif self.keep is None:  # col filtro attivo può essere un file che l'iPhone non è riuscito a inviare
                 return self._status(-6, "No such file or directory")
         self._status()
 
