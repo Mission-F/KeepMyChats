@@ -35,7 +35,7 @@
 </header>
 
 <main id="main">
-<section class="hero" id="top">
+<section class="hero">
   <div class="float" aria-hidden="true"></div>
   <div class="hero-in">
     <div class="pitch">
@@ -56,7 +56,8 @@
   </div>
 </section>
 
-<section class="what" id="what">
+<i class="at" id="what"></i>
+<section class="what" data-id="what">
   <h2>{{What would you like to do?||Cosa vuoi fare?}}</h2>
   <div class="tabs" role="tablist" aria-label="{{Features||Funzioni}}">
     <button role="tab" id="t0" aria-controls="panel" data-img="home" data-a="phone" data-b="mac" data-k="rose"><span class="orbs"></span><b>{{Save to Mac||Salva sul Mac}}</b><span>{{Chats, photos, videos and voice messages. Your iPhone is only read, never changed.||Chat, foto, video e messaggi vocali. L’iPhone viene solo letto, mai modificato.}}</span></button>
@@ -67,7 +68,8 @@
   <div class="window" id="panel" role="tabpanel"><i></i><i></i><i></i><img id="shot" src="/img/home-{{en||it}}.jpg" width="1600" height="1067" alt=""></div>
 </section>
 
-<section class="wifi" id="privacy">
+<i class="at" id="privacy"></i>
+<section class="wifi" data-id="privacy">
   <div>
     <h2>{{Go on, turn off the Wi-Fi||Prova a spegnere il Wi-Fi}}</h2>
     <p id="wtext" aria-live="polite" data-on="{{Your messages travel along the cable, from your phone to your Mac. There’s no account and no server.||I messaggi viaggiano nel cavo, dal telefono al Mac. Non ci sono account né server.}}" data-off="{{Still going. Nothing was ever online, so there’s nothing to miss.||Continua lo stesso. Nulla passava da internet, quindi non cambia niente.}}"></p>
@@ -77,7 +79,8 @@
   <p class="fine">{{One exception, and it’s up to you: opening a location from a chat sends its coordinates to Apple Maps. Backups sit in your home folder, and anyone who can use your Mac account can read them unless your iPhone encrypts its backups.||Un’eccezione, che dipende da te: se apri una posizione da una chat, le coordinate vanno a Mappe di Apple. I backup restano nella tua cartella Inizio: può leggerli chi usa il tuo account sul Mac, a meno che l’iPhone non codifichi i backup.}}</p>
 </section>
 
-<section class="find" id="find">
+<i class="at" id="find"></i>
+<section class="find" data-id="find">
   <div><h2>{{Find that one message||Ritrova quel messaggio}}</h2>
   <p>{{Search years of chats from your Mac. Try it on this sample one.||Cerca in anni di chat dal tuo Mac. Prova con questa di esempio.}}</p>
   <label for="q">{{Search messages||Cerca nei messaggi}}</label><input id="q" type="search" autocomplete="off" placeholder="{{Type a word||Scrivi una parola}}">
@@ -85,7 +88,8 @@
   <div class="thread"><p id="hits" aria-live="polite"></p><div id="thread"></div></div>
 </section>
 
-<section class="move" id="move">
+<i class="at" id="move"></i>
+<section class="move" data-id="move">
   <h2>{{New iPhone? Five things to do||Nuovo iPhone? Cinque cose da fare}}</h2>
   <div class="trip" aria-hidden="true"><svg class="dev"><use href="#i-phone"/></svg><div class="path"><i id="walk"><b></b><b></b><b></b></i></div><svg class="dev"><use href="#i-phone"/></svg></div>
   <ol id="steps">
@@ -98,7 +102,8 @@
   <p class="fine">{{Chats already on the new iPhone are replaced, not merged. Unless you turn it off, the app saves a copy of them first.||Le chat già presenti sul nuovo iPhone vengono sostituite, non unite. Se non lo disattivi, l’app ne salva prima una copia.}}</p>
 </section>
 
-<section class="get" id="get">
+<i class="at" id="get"></i>
+<section class="get" data-id="get">
   <div>
     <h2>{{Get KeepMyChats||Scarica KeepMyChats}}</h2>
     <p>{{For Apple silicon and Intel Macs, macOS 13 or later. Nothing else to install, nothing to pay.||Per Mac con chip Apple e Intel, da macOS 13 in poi. Niente altro da installare, niente da pagare.}}</p>
@@ -115,7 +120,8 @@
   </div>
 </section>
 
-<section class="faq" id="faq">
+<i class="at" id="faq"></i>
+<section class="faq" data-id="faq">
   <h2>{{Questions||Domande}}</h2>
   <div>
   <details><summary>{{Does it work with Android?||Funziona con Android?}}</summary><p>{{No. It uses the backup system built into iOS, so both phones must be iPhones.||No. Usa il sistema di backup di iOS, quindi entrambi i telefoni devono essere iPhone.}}</p></details>

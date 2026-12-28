@@ -10,9 +10,45 @@ let pick = null; try { pick = localStorage.lang; } catch {}
 if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.hash);
 $('.lang').addEventListener('click', e => { try { localStorage.lang = e.currentTarget.dataset.lang; } catch {} });
 
+// Sezioni impilate: più una carta copre la precedente, più questa arretra e si scurisce.
+const cards = $$('main > section'), root = document.documentElement, clamp = v => Math.max(0, Math.min(1, v));
+function stack() {
+  if (calm) return;
+  cards.forEach((s, i) => {
+    const next = cards[i + 1], h = Math.min(innerHeight, s.offsetHeight);
+    const c = next ? clamp((h - next.getBoundingClientRect().top) / h).toFixed(3) : 0;
+    if (s.cover !== c) s.style.setProperty('--c', s.cover = c);
+  });
+  tilt();
+}
+// La finestra dell'app si raddrizza man mano che sale, con un po' di inerzia.
+const board = $('.window'), above = $('.tabs'); let lean = null, leaning = false;
+function tilt() {
+  if (leaning) return; leaning = true;
+  const step = () => {
+    const goal = 1 - clamp((innerHeight - above.getBoundingClientRect().bottom) / (innerHeight * .62));
+    lean = lean === null || Math.abs(goal - lean) < .002 ? goal : lean + (goal - lean) * .16;
+    board.style.transform = lean ? `perspective(1300px) rotateX(${lean * 30}deg) scale(${1 - lean * .14})` : '';
+    if (lean !== goal) requestAnimationFrame(step); else leaning = false;
+  };
+  step();
+}
+if (!calm) {
+  root.classList.add('flow'); board.style.transformOrigin = '50% 0';
+  const size = new ResizeObserver(list => { list.forEach(e => e.target.style.setProperty('--h', e.target.offsetHeight + 'px')); stack(); });
+  cards.forEach(s => { s.style.setProperty('--h', s.offsetHeight + 'px'); size.observe(s); });
+  // Con la tastiera si può tornare su una carta coperta: la riporto in vista.
+  $('main').addEventListener('focusin', e => {
+    const i = cards.findIndex(s => s.contains(e.target));
+    if (i < 0 || !(cards[i].cover > .02) || !e.target.matches(':focus-visible')) return;
+    const start = cards.slice(0, i).reduce((n, s) => n + s.offsetHeight, 0);
+    scrollTo({ top: start + e.target.getBoundingClientRect().top - cards[i].getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' });
+  });
+}
+
 // Barra flottante: si stringe scorrendo, indica la sezione e quanto manca alla fine.
 const nav = $('.nav'), links = $$('nav a', nav), glide = $('.glide'), ring = $('#ring');
-const parts = $$('main > section').map(s => [s, links.find(a => a.hash === '#' + s.id)]);
+const parts = $$('main > section').map(s => [s, links.find(a => a.hash === '#' + s.dataset.id)]);
 let current = null, asked = false;
 const slide = a => {
   if (a) { if (!+glide.style.opacity) { glide.classList.add('still'); } glide.style.width = a.offsetWidth + 'px'; glide.style.transform = `translateX(${a.offsetLeft}px)`; glide.offsetWidth; glide.classList.remove('still'); }
@@ -27,7 +63,7 @@ function shape(change) {
   nav.className = now; nav.style.width = width; slide(current);
 }
 function read() {
-  asked = false;
+  asked = false; stack();
   const h = document.documentElement, y = scrollY, top = nav.classList.contains('top') ? y < 60 : y < 20;
   ring.style.strokeDashoffset = 1 - Math.min(1, y / Math.max(1, h.scrollHeight - innerHeight));
   const here = parts.filter(([s]) => s.getBoundingClientRect().top < innerHeight * .4).pop()?.[1] || null;
@@ -188,4 +224,30 @@ steps.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttri
 $$('[data-os]').forEach(b => b.onclick = () => { $$('[data-os]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-for]').forEach(o => o.hidden = o.dataset.for !== b.dataset.os); });
 if (!/Mac/.test(navigator.platform) || navigator.maxTouchPoints > 1) $('#away').hidden = false;
 $$('[data-copy]').forEach(b => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = L('Copied', 'Copiato'); } catch { b.textContent = L('Select and copy it', 'Selezionalo e copialo'); } setTimeout(() => b.textContent = t, 1800); });
+
+// Entrate: ogni cosa arriva quando la si raggiunge, una volta sola.
+if (!calm) {
+  const spring = 'cubic-bezier(.2,1.25,.35,1)', soft = 'cubic-bezier(.16,1,.3,1)', enter = new Map();
+  const add = (sel, frames, options = {}) => $$(sel).forEach(e => { if (e.getBoundingClientRect().top < innerHeight) return; enter.set(e, [frames, options]); e.style.opacity = 0; watch.observe(e); });
+  const watch = new IntersectionObserver(list => {
+    list.filter(x => x.isIntersecting).forEach(({ target: e }, i) => {
+      watch.unobserve(e); e.style.opacity = '';
+      const [frames, o] = enter.get(e), run = (t, f, n, ms, easing) => t.animate([f, { opacity: 1, transform: 'none', ...o.to }], { duration: ms, delay: n, easing, fill: 'backwards' });
+      if (o.each) [...e.querySelectorAll(o.each)].forEach((t, k) => run(t, frames, k * (o.gap || 60), o.ms || 800, o.ease || soft));
+      else run(e, frames, i * 80, o.ms || 850, o.ease || spring);
+    });
+  }, { threshold: .12, rootMargin: '0px 0px -7% 0px' });
+  // I titoli salgono parola per parola.
+  $$('main h2').forEach(h => h.replaceChildren(...h.textContent.trim().split(/\s+/).flatMap((word, i) => {
+    const w = el('span', 'w'); w.append(el('span', '', word)); return i ? [' ', w] : [w];
+  })));
+  add('main h2', { transform: 'translateY(115%) rotate(9deg)' }, { each: '.w>span', gap: 75, ms: 950 });
+  const rise = { opacity: 0, transform: 'translateY(70px) scale(.94)' };
+  add('.tabs button', rise); add('#steps li', { opacity: 0, transform: 'translateY(90px) rotate(5deg)' });
+  add('.wifi p, .switch, .find>div:first-child>:not(h2), .move>.fine, .get>div:first-child>:not(h2)', { opacity: 0, transform: 'translateY(38px)' }, { ease: soft });
+  add('.wire', { opacity: 0, transform: 'translateX(120px)' }); add('.gate', { opacity: 0, transform: 'translateY(90px) rotate(4deg)' });
+  add('.thread', { opacity: 0, transform: 'translateY(40px) scale(.5)' }, { each: '#thread p', gap: 90, ms: 620, ease: spring });
+  add('.trip', { clipPath: 'inset(-30px 100% -30px -10px)' }, { to: { clipPath: 'inset(-30px -10px -30px -10px)' }, ms: 1500, ease: soft });
+  add('.faq details', { opacity: 0, transform: 'translateX(70px)' }, { ease: soft });
+}
 }
