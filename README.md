@@ -43,7 +43,7 @@
 
 <h3 align="center">Your chats, without your phone</h3>
 
-<p align="center">Open a backup to search messages, filter by date or look through photos and documents.<br>Export what matters as web pages and JSON.</p>
+<p align="center">Open a backup to search messages, filter by date or look through photos and documents.<br>Export what matters as web pages and JSON, with names and phone numbers hidden if you want.</p>
 
 <p align="center"><img src="docs/chats.png" width="820" alt="A backup open on the Mac, with the list of chats and a conversation"></p>
 
@@ -90,10 +90,6 @@ cd KeepMyChats
 ./build.sh /Applications
 ```
 </details>
-
-> [!IMPORTANT]
-> **This is an early version.** Backup works on a real iPhone. Restore and transfer have only been tested with
-> simulated phones. Before you use them, make a full backup of the destination phone in Finder.
 
 ## Moving to a new iPhone
 
@@ -150,6 +146,7 @@ It never contacts WhatsApp's servers and does not break its encryption.
 | `wa_transfer/device.py` | Communication with the iPhone |
 | `wa_transfer/backup.py` | The iOS backup format and decryption |
 | `wa_transfer/export.py` | Reading and exporting chats |
+| `wa_transfer/anonymous.py` | Hiding names and numbers in exports |
 | `wa_transfer/jobs.py` | Complete operations, shared by the app and the command line |
 | `wa_transfer/lang.py` | English texts of the engine |
 | `build.sh`, `release.sh` | Build the app for this Mac, or the version to download |

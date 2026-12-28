@@ -104,7 +104,7 @@ def export_chats(req):
     try:
         with Backup(req["path"], req.get("password")) as source:
             totals = export(source, APPS[req["app"]], out, req.get("chats"), req.get("since"), req.get("until"),
-                            ui.progress)
+                            ui.progress, **req.get("options", {}))
     except BaseException:
         if created:
             shutil.rmtree(out, ignore_errors=True)

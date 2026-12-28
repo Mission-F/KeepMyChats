@@ -203,7 +203,7 @@
 "Importante" = "Starred";
 "Non nel backup" = "Not in the backup";
 "Esporta le chat" = "Export chats";
-"Crea pagine da aprire con qualsiasi browser, con foto e altri allegati, più una copia dei messaggi in formato JSON." = "Creates pages you can open in any browser, with photos and other attachments, plus a copy of the messages in JSON format.";
+"Crea pagine da aprire con qualsiasi browser." = "Creates pages you can open in any browser.";
 "Chat" = "Chats";
 "Tutte le chat (%lld)" = "All chats (%lld)";
 "Solo «%@»" = "Only “%@”";
@@ -236,3 +236,19 @@
 "Annulla il ripristino" = "Cancel restore";
 "Annulla l’esportazione" = "Cancel export";
 "Annulla l’operazione…" = "Cancel the operation…";
+
+/* Impostazioni di esportazione */
+"Privacy" = "Privacy";
+"Nascondi nomi e numeri di telefono" = "Hide names and phone numbers";
+"Cosa includere" = "What to include";
+"Foto, video e altri allegati" = "Photos, videos and other attachments";
+"Data e ora dei messaggi" = "Date and time of the messages";
+"Copia dei messaggi in formato JSON" = "Copy of the messages in JSON format";
+"Nome da mostrare per il gruppo" = "Name to show for the group";
+"Nome da mostrare" = "Name to show";
+"Gruppo 1" = "Group 1";
+"Persona 1" = "Person 1";
+"Ogni persona diventa «Persona 1», «Persona 2» e così via." = "Each person becomes “Person 1”, “Person 2” and so on.";
+"Altre parole da nascondere, separate da virgole" = "Other words to hide, separated by commas";
+"Il tuo nome, un soprannome, un indirizzo" = "Your name, a nickname, an address";
+"Spariscono anche dal testo dei messaggi e dai nomi dei file. Contatti e posizioni condivisi non vengono esportati. Soprannomi ed errori di battitura possono restare, e il contenuto di foto, audio e documenti non cambia: ricontrolla prima di condividere." = "They also disappear from the message text and the file names. Shared contacts and locations are not exported. Nicknames and typos may remain, and the content of photos, audio and documents does not change: check before you share.";

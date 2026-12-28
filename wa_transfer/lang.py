@@ -73,6 +73,11 @@ EN = {
     "Posizione: {place}": "Location: {place}",
     "allegati": "attachments",
     "Chat di {app}": "{app} chats",
+    # anonymous.py
+    "Persona {n}": "Person {n}",
+    "Gruppo {n}": "Group {n}",
+    "[numero nascosto]": "[hidden number]",
+    "[indirizzo nascosto]": "[hidden address]",
     "testo": "text", "immagine": "image", "video": "video", "audio": "audio", "contatto": "contact",
     "posizione": "location", "sistema": "system", "link": "link", "documento": "document", "gif": "gif",
     "eliminato": "deleted", "sticker": "sticker", "altro": "other",

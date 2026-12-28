@@ -14,7 +14,7 @@ cat > "$app"/Contents/Info.plist <<P
 <key>CFBundleName</key><string>$name</string><key>CFBundleDisplayName</key><string>$name</string>
 <key>CFBundleIdentifier</key><string>$id</string><key>CFBundleExecutable</key><string>App</string>
 <key>CFBundleIconFile</key><string>icon</string><key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0.1</string><key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.1</string><key>CFBundleVersion</key><string>3</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string><key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>it</string></array>
 <!-- sempre tema chiaro, anche pannelli e avvisi --><key>NSRequiresAquaSystemAppearance</key><true/>

@@ -415,6 +415,12 @@ struct ExportSheet: View {
     @State var since: Date?
     @State var until: Date?
     @State private var scope = 0
+    @State private var anonymous = false
+    @State private var alias = ""
+    @State private var words = ""
+    @State private var media = true
+    @State private var dates = true
+    @State private var data = true
 
     init(session: ViewerSession, picked: Set<Int>, current: Int?, since: Date?, until: Date?) {
         self.session = session; self.picked = picked; self.current = current
@@ -424,23 +430,57 @@ struct ExportSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Esporta le chat").font(.system(size: 22, weight: .bold))
-            Text("Crea pagine da aprire con qualsiasi browser, con foto e altri allegati, più una copia dei messaggi in formato JSON.")
+            Text("Crea pagine da aprire con qualsiasi browser.")
                 .font(.system(size: 13)).foregroundColor(.dim).fixedSize(horizontal: false, vertical: true)
-            Picker("Chat", selection: $scope) {
-                Text("Tutte le chat (\(session.chats.count))").tag(0)
-                if let current { Text("Solo «\(session.chats.first { $0.id == current }?.nome ?? "")»").tag(1) }
-                if !picked.isEmpty { Text("Le \(picked.count) selezionate").tag(2) }
-            }.pickerStyle(.radioGroup)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Periodo (facoltativo)").font(.system(size: 13))
-                DateRange(since: $since, until: $until)
+            section("Chat") {
+                Picker("Chat", selection: $scope) {
+                    Text("Tutte le chat (\(session.chats.count))").tag(0)
+                    if let current { Text("Solo «\(session.chats.first { $0.id == current }?.nome ?? "")»").tag(1) }
+                    if !picked.isEmpty { Text("Le \(picked.count) selezionate").tag(2) }
+                }.pickerStyle(.radioGroup).labelsHidden()
+            }
+            section("Periodo (facoltativo)") { DateRange(since: $since, until: $until) }
+            section("Privacy") {
+                Toggle("Nascondi nomi e numeri di telefono", isOn: $anonymous.animation(.easeOut(duration: 0.2)))
+                if anonymous { privacy }
+            }
+            section("Cosa includere") {
+                Toggle("Foto, video e altri allegati", isOn: $media)
+                Toggle("Data e ora dei messaggi", isOn: $dates)
+                Toggle("Copia dei messaggi in formato JSON", isOn: $data)
             }
             HStack {
                 Spacer()
                 Button("Annulla") { dismiss() }.buttonStyle(Quiet()).keyboardShortcut(.cancelAction)
                 Button("Scegli dove salvare…", action: save).buttonStyle(Primary())
             }
-        }.padding(28).frame(width: 460).background(Color.white)
+        }.padding(28).frame(width: 480).background(Color.white)
+    }
+    /// La chat esportata, se è una sola: solo allora ha senso scegliere un nome.
+    private var single: ChatInfo? {
+        let id = scope == 1 ? current : scope == 2 && picked.count == 1 ? picked.first : session.chats.count == 1 ? session.chats[0].id : nil
+        return session.chats.first { $0.id == id }
+    }
+    private func section(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) { Text(title).font(.system(size: 13, weight: .semibold)); content() }
+    }
+    private func field(_ title: LocalizedStringKey, _ hint: String, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.system(size: 12)).foregroundColor(.dim)
+            TextField(title, text: text, prompt: Text(hint)).labelsHidden().textFieldStyle(.roundedBorder)
+        }
+    }
+    private var privacy: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let single { field(single.gruppo ? "Nome da mostrare per il gruppo" : "Nome da mostrare", single.gruppo ? L("Gruppo 1") : L("Persona 1"), $alias) }
+            if single == nil || single!.gruppo {
+                Text("Ogni persona diventa «Persona 1», «Persona 2» e così via.").font(.system(size: 12)).foregroundColor(.dim)
+            }
+            field("Altre parole da nascondere, separate da virgole", L("Il tuo nome, un soprannome, un indirizzo"), $words)
+            Text("Spariscono anche dal testo dei messaggi e dai nomi dei file. Contatti e posizioni condivisi non vengono esportati. Soprannomi ed errori di battitura possono restare, e il contenuto di foto, audio e documenti non cambia: ricontrolla prima di condividere.")
+                .font(.system(size: 12)).foregroundColor(.dim).fixedSize(horizontal: false, vertical: true)
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color.paper, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hair))
     }
     private func save() {
         let p = NSOpenPanel()
@@ -455,6 +495,12 @@ struct ExportSheet: View {
         if scope == 1, let current { r["chats"] = [current] }
         if scope == 2 { r["chats"] = Array(picked) }
         r.merge(DateRange.bounds(since, until)) { $1 }
+        var options: [String: Any] = ["media": media, "dates": dates, "data": data, "anonymous": anonymous]
+        if anonymous {
+            options["hide"] = words.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if single != nil { options["alias"] = alias }
+        }
+        r["options"] = options
         dismiss()
         model.start(.export, title: L("Esportazione delle chat"), r)
     }

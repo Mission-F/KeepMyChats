@@ -277,6 +277,68 @@ class Export(Base):
         self.assertEqual(group["messages"][0]["sender"], "+392")
 
 
+    def secret_chat(self):
+        """Una chat singola e un gruppo pieni di dati personali, tutti inventati."""
+        jid, other = "393331234567@s.whatsapp.net", "393479876543@s.whatsapp.net"
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript(f"""
+        CREATE TABLE ZWACHATSESSION(Z_PK, ZCONTACTJID, ZPARTNERNAME, ZLASTMESSAGEDATE);
+        CREATE TABLE ZWAGROUPMEMBER(Z_PK, ZCHATSESSION, ZCONTACTNAME, ZMEMBERJID);
+        CREATE TABLE ZWAPROFILEPUSHNAME(ZJID, ZPUSHNAME);
+        CREATE TABLE ZWAMEDIAITEM(Z_PK, ZMEDIALOCALPATH, ZTITLE, ZVCARDNAME, ZLATITUDE, ZLONGITUDE);
+        CREATE TABLE ZWAMESSAGE(Z_PK, ZCHATSESSION, ZISFROMME, ZMESSAGETYPE, ZMESSAGEDATE, ZTEXT, ZGROUPMEMBER, ZMEDIAITEM);
+        INSERT INTO ZWACHATSESSION VALUES (1,'{jid}','Nicolò Bellini',9), (2,'{other[:12]}-160000@g.us','Quelli del lago',8);
+        INSERT INTO ZWAPROFILEPUSHNAME VALUES ('{jid}','Nico B'), ('{other}','Zoe Marchetti');
+        INSERT INTO ZWAGROUPMEMBER VALUES (1,2,'Nicolò Bellini','{jid}'), (2,2,NULL,'{other}');
+        INSERT INTO ZWAMEDIAITEM VALUES (1,'Media/{jid}/a/foto.jpg',NULL,NULL,NULL,NULL), (2,NULL,NULL,NULL,45.1234,9.4321),
+          (3,'Media/{jid}/b/x.vcf',NULL,'Zoe Marchetti',NULL,NULL);""")
+        texts = [(1, 0, 0, "Sono Nicolo Bellini, scrivimi a nico.bellini@example.com", None, None),
+                 (1, 1, 0, "NICOLÒ! Il numero è +39 333 123-4567 o 333.1234567? Ci vediamo il 28-12-2026", None, None),
+                 (1, 0, 0, "https://wa.me/393331234567 e https://example.com/nicolobellini, ciao Franco", None, None),
+                 (1, 0, 1, "Io, Nico", None, 1), (1, 0, 5, None, None, 2), (1, 0, 4, None, None, 3),
+                 (2, 0, 0, "Benvenuti in quelli del LAGO, chiedete a @393331234567", 2, None),
+                 (2, 0, 6, "393479876543@s.whatsapp.net", 2, None), (2, 0, 0, "Grazie Zoe Marchetti", 1, None)]
+        db.executemany("INSERT INTO ZWAMESSAGE VALUES (?,?,?,?,?,?,?,?)",
+                       [(i, c, me, kind, i, text, who, media) for i, (c, me, kind, text, who, media) in enumerate(texts)])
+        source = mock.Mock()
+        source.find.side_effect = lambda domain, path: (path, path)
+        source.extract.side_effect = lambda a, b, target: (target.parent.mkdir(parents=True, exist_ok=True), target.write_bytes(b"x"))
+        return db, source
+
+    def exported(self, name, **options):
+        db, source = self.secret_chat()
+        out = self.tmp / name
+        with mock.patch("wa_transfer.export.open_chat_db", lambda *_: contextlib.closing(db)):
+            export(source, APP, out, **options)
+        files = [p for p in out.rglob("*") if p.is_file()]
+        text = "\n".join([str(p.relative_to(out)) for p in files] + [p.read_text() for p in files])
+        return files, text
+
+    def test_anonymous(self):
+        secrets = ["nicol", "nico", "bellini", "zoe", "marchetti", "lago", "393331234567", "3331234567", "333 123",
+                   "393479876543", "example.com ", "@example", "whatsapp.net", "45.1234", "9.4321", ".vcf", "franco"]
+        _, plain = self.exported("chiaro")
+        for word in secrets[:4] + secrets[6:7]:
+            self.assertIn(word, plain.lower())  # la prova ha senso solo se i dati ci sono
+        files, text = self.exported("tutte", anonymous=True, hide=["Franco", " "])
+        for word in secrets:
+            self.assertNotIn(word, text.lower())
+        for word in ("Persona 1", "Persona 2", "Gruppo 1", "28-12-2026", "chiedete a @Persona 1", "ciao •••", "Sono Persona 1,"):
+            self.assertIn(word, text)
+        self.assertEqual([p.name for p in files if p.suffix == ".jpg"], ["000004.jpg"])
+        _, one = self.exported("una", only=[1], anonymous=True, alias="Amico <3", hide=["Franco"])
+        for word in secrets:
+            self.assertNotIn(word, one.lower())
+        self.assertIn("<h1>Amico &lt;3</h1>", one)
+
+    def test_what_to_include(self):
+        files, text = self.exported("poco", media=False, dates=False, data=False)
+        self.assertEqual({p.suffix for p in files}, {".html"})
+        self.assertNotIn("<time>", text)
+        self.assertNotIn("<img", text)
+
+
 class Protocol(Base):
     def test_filtered_backup(self):
         data = dict(((d, p), x) for d, p, f, x in contents(self.tmp) if x is not None)

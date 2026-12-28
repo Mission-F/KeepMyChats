@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from .anonymous import Anonymizer
 from .backup import open_chat_db
 from .lang import EN, language, t
 
@@ -72,7 +73,7 @@ class Chats:
             r["ZCONTACTNAME"] or self.names.get(r["ZMEMBERJID"]) or _number(r["ZMEMBERJID"]) or title)
         when = r["ZMESSAGEDATE"]
         item = {"id": r["Z_PK"], "chat": r["ZCHATSESSION"], "istante": when + APPLE_EPOCH if when is not None else None,
-                "mittente": sender, "mio": bool(r["ZISFROMME"]),
+                "mittente": sender, "autore": r["ZMEMBERJID"], "mio": bool(r["ZISFROMME"]),
                 "tipo": KINDS.get(r["ZMESSAGETYPE"], f"altro ({r['ZMESSAGETYPE']})"),
                 "testo": r["ZTEXT"] or r["ZTITLE"] or r["ZVCARDNAME"], "allegato": r["ZMEDIALOCALPATH"]}
         if r["ZMESSAGETYPE"] == 5 and r["ZLATITUDE"] is not None:
@@ -80,6 +81,20 @@ class Chats:
         if r["ZSTARRED"]:
             item["importante"] = True
         return item
+
+    def people(self):
+        """Tutti i nomi conosciuti di ogni persona, e chi fa parte di ogni gruppo."""
+        names, members = {}, {}
+        for jid, name in self.names.items():
+            names.setdefault(jid, set()).add(name or "")
+        for c in self.chats:
+            names.setdefault(c["jid"], set()).add(c["nome"])
+        for r in self.db.execute(f"SELECT {_pick(self.db, 'ZWAGROUPMEMBER', 'g', ['ZCHATSESSION', 'ZMEMBERJID', 'ZCONTACTNAME'])} "
+                                 "FROM ZWAGROUPMEMBER g").fetchall():
+            if r["ZMEMBERJID"]:
+                names.setdefault(r["ZMEMBERJID"], set()).add(r["ZCONTACTNAME"] or "")
+                members.setdefault(r["ZCHATSESSION"], []).append(r["ZMEMBERJID"])
+        return names, members
 
     def messages(self, chat=None, kinds=None, search=None, since=None, until=None, limit=None, offset=0):
         """Messaggi in ordine cronologico. Con limit: i più recenti, saltandone `offset`.
@@ -151,36 +166,64 @@ def _render(m):
         out.append(f'<div class="t">{html.escape(m["testo"])}</div>')
     elif not m["allegato"] and not m.get("posizione"):
         out.append(f"<i>[{html.escape(_kind(m))}]</i>")
+    stamp = (m["data"] or "") + (" ★" if m.get("importante") else "")
+    stamp = f"<time>{stamp}</time>" if stamp else ""
     cls = "m s" if m["tipo"] == "sistema" else "m me" if m["mio"] else "m"
-    return f'<div class="{cls}">{"".join(out)}<time>{m["data"] or ""}{" ★" if m.get("importante") else ""}</time></div>'
+    return f'<div class="{cls}">{"".join(out)}{stamp}</div>'
 
 
-def export(source, app, out, only=None, since=None, until=None, progress=lambda pct: None):
-    """only: id delle chat da esportare (None = tutte)."""
+def export(source, app, out, only=None, since=None, until=None, progress=lambda pct: None, *,
+           anonymous=False, alias=None, hide=(), media=True, dates=True, data=True):
+    """only: id delle chat da esportare (None = tutte).
+
+    anonymous: nomi di fantasia al posto di nomi e numeri; alias è quello scelto, se la chat è una sola,
+    e hide sono altre parole da nascondere. media, dates, data: allegati, date e copia JSON.
+    """
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     totals, links = {"chat": 0, "messaggi": 0, "allegati": 0}, []
     with open_chat_db(source, app) as db:
         store = Chats(db)
         chosen = [c for c in store.chats if only is None or c["id"] in only]
+        if anonymous:
+            names, members = store.people()
+            mask = Anonymizer(names, hide)
+            if len(chosen) == 1 and (alias or "").strip():
+                mask.alias(chosen[0]["jid"], alias.strip())
         for n, chat in enumerate(chosen, 1):
             rows = store.messages(chat["id"], since=since, until=until)
             if not rows and (since is not None or until is not None):
                 continue  # nessun messaggio nel periodo scelto
-            slug = f"{n:04d}-" + (re.sub(r"[^\w-]+", "_", chat["nome"]).strip("_")[:50] or "chat")
-            for m in rows:
-                when = m.pop("istante")
-                m["data"] = None if when is None else datetime.datetime.fromtimestamp(when).isoformat(" ", "seconds")
+            title, jid = chat["nome"], chat["jid"]
+            if anonymous:
+                inside = [*members.get(chat["id"], ()), *(m["autore"] for m in rows if m["autore"])] if chat["gruppo"] else [jid]
+                title = mask.alias(jid)
+                mask.enter(chat["nome"], jid, inside)
+            slug = f"{n:04d}-" + (re.sub(r"[^\w-]+", "_", title).strip("_")[:50] or "chat")
+            for k, m in enumerate(rows, 1):
+                when, author = m.pop("istante"), m.pop("autore")
+                m["data"] = None if when is None or not dates else datetime.datetime.fromtimestamp(when).isoformat(" ", "seconds")
+                if anonymous:
+                    mask.message(m, author or jid)
+                if not media:
+                    m["allegato"] = None
                 row = find_media(source, app, m["allegato"])
-                target = t("allegati") + "/" + (m["allegato"] or "").lstrip("/")
+                # Il percorso originale contiene il numero di telefono.
+                name = f"{n:04d}/{k:06d}{Path(m['allegato'] or '').suffix}" if anonymous else (m["allegato"] or "").lstrip("/")
+                target = t("allegati") + "/" + name
                 if row and ((out / target).exists() or source.extract(*row, out / target)):
                     m["file"] = target
                     totals["allegati"] += 1
-            (out / f"{slug}.html").write_text(_page(chat["nome"], "".join(map(_render, rows))), encoding="utf-8")
-            (out / f"{slug}.json").write_text(
-                json.dumps({"name": chat["nome"], "jid": chat["jid"], "messages": [_record(m) for m in rows]}, ensure_ascii=False, indent=1),
-                encoding="utf-8")
-            links.append(f'<li><a href="{html.escape(slug, quote=True)}.html">{html.escape(chat["nome"])}</a> '
+            (out / f"{slug}.html").write_text(_page(title, "".join(map(_render, rows))), encoding="utf-8")
+            if anonymous:
+                jid = None
+                for m in rows:
+                    m["allegato"] = None
+            if data:
+                (out / f"{slug}.json").write_text(
+                    json.dumps({"name": title, "jid": jid, "messages": [_record(m) for m in rows]}, ensure_ascii=False, indent=1),
+                    encoding="utf-8")
+            links.append(f'<li><a href="{html.escape(slug, quote=True)}.html">{html.escape(title)}</a> '
                          f"({len(rows)})</li>")
             totals["chat"] += 1
             totals["messaggi"] += len(rows)

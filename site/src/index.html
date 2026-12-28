@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KeepMyChats: {{WhatsApp backup and transfer for Mac||backup e trasferimento WhatsApp per Mac}}</title>
+<title>{{Back up and transfer WhatsApp from iPhone to Mac||Backup e trasferimento WhatsApp da iPhone a Mac}} | KeepMyChats</title>
 <meta name="description" content="{{Save your WhatsApp chats from iPhone to your Mac, move them to a new iPhone, read and search them. Free, open source, nothing is uploaded.||Salva le chat WhatsApp dall'iPhone al Mac, portale su un nuovo iPhone, leggile e cerca nei messaggi. Gratis, open source, nulla finisce online.}}">
 <link rel="canonical" href="@SITE@/{{||it/}}">
 <link rel="alternate" hreflang="en" href="@SITE@/"><link rel="alternate" hreflang="it" href="@SITE@/it/"><link rel="alternate" hreflang="x-default" href="@SITE@/">
-<meta property="og:title" content="KeepMyChats"><meta property="og:type" content="website"><meta property="og:url" content="@SITE@/{{||it/}}">
+<meta property="og:title" content="KeepMyChats: {{WhatsApp backup and transfer for Mac||backup e trasferimento WhatsApp per Mac}}"><meta property="og:site_name" content="KeepMyChats"><meta property="og:locale" content="{{en_US||it_IT}}"><meta property="og:locale:alternate" content="{{it_IT||en_US}}"><meta property="og:type" content="website"><meta property="og:url" content="@SITE@/{{||it/}}">
 <meta property="og:description" content="{{Your WhatsApp chats, safe on your Mac and ready for your next iPhone.||Le tue chat WhatsApp, al sicuro sul Mac e pronte per il prossimo iPhone.}}">
-<meta property="og:image" content="@SITE@/img/og-{{en||it}}.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="@SITE@/img/og-{{en||it}}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="KeepMyChats"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F3460">
 <link rel="icon" href="/img/icon.png"><link rel="apple-touch-icon" href="/img/icon.png">
 <link rel="stylesheet" href="/style.css?@V@">
 <script src="/app.js?@V@" defer></script>
+<script type="application/ld+json">@LD@</script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" class="defs"><defs>
@@ -113,7 +114,6 @@
     <ol data-for="a"><li>{{Close the warning||Chiudi l’avviso}}</li><li>{{Open System Settings, then Privacy & Security||Apri Impostazioni di Sistema, poi Privacy e sicurezza}}</li><li>{{Scroll down and click Open Anyway||Scorri in basso e fai clic su Apri comunque}}</li></ol>
     <ol data-for="b" hidden><li>{{Right-click the app||Fai clic destro sull’app}}</li><li>{{Choose Open||Scegli Apri}}</li><li>{{Click Open again||Fai di nuovo clic su Apri}}</li></ol>
   </div>
-  <p class="early"><b>{{This is an early version.||È una prima versione.}}</b> {{Restoring and transferring have only been tested with simulated phones. Before you try them, make a full backup of the destination iPhone in Finder.||Ripristino e trasferimento sono stati provati solo con telefoni simulati. Prima di usarli, fai un backup completo dell’iPhone di destinazione con il Finder.}}</p>
 </section>
 
 <section class="faq" id="faq">
@@ -122,6 +122,7 @@
   <details><summary>{{Does it work with Android?||Funziona con Android?}}</summary><p>{{No. It uses the backup system built into iOS, so both phones must be iPhones.||No. Usa il sistema di backup di iOS, quindi entrambi i telefoni devono essere iPhone.}}</p></details>
   <details><summary>{{Does it work with WhatsApp Business?||Funziona con WhatsApp Business?}}</summary><p>{{Yes. Pick WhatsApp or Business at the top of the app.||Sì. In alto nell’app scegli WhatsApp o Business.}}</p></details>
   <details><summary>{{Why does a backup take a while?||Perché un backup richiede tempo?}}</summary><p>{{The iPhone always sends everything it holds. KeepMyChats keeps WhatsApp and discards the rest as it arrives. You can close the window: it carries on in the menu bar.||L’iPhone invia sempre tutto il suo contenuto. KeepMyChats conserva WhatsApp e scarta il resto man mano che arriva. Puoi chiudere la finestra: continua nella barra dei menu.}}</p></details>
+  <details><summary>{{Can I hide names and numbers when I export a chat?||Posso nascondere nomi e numeri quando esporto una chat?}}</summary><p>{{Yes. Pick the name to show instead: the real name and number disappear from the pages, the message text and the file names. You can also leave out photos and dates.||Sì. Scegli il nome da mostrare al suo posto: nome e numero veri spariscono dalle pagine, dal testo dei messaggi e dai nomi dei file. Puoi anche escludere foto e date.}}</p></details>
   <details><summary>{{Is it made by WhatsApp or Apple?||È fatta da WhatsApp o da Apple?}}</summary><p>{{No. It’s an independent project, not affiliated with or endorsed by WhatsApp, Meta or Apple.||No. È un progetto indipendente, non affiliato a WhatsApp, Meta o Apple, né approvato da loro.}}</p></details>
   <details><summary>{{What’s the catch?||Dov’è la fregatura?}}</summary><p>{{There isn’t one: no ads, no paid version, and the code is public under the MIT license.||Non c’è: niente pubblicità, niente versione a pagamento, e il codice è pubblico con licenza MIT.}}</p></details>
   </div>
