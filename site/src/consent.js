@@ -24,6 +24,6 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-ok]'
 const told = () => { const t = document.querySelector('.said'), v = get(); if (t) t.textContent = v === 'yes' ? (it ? 'Scelta attuale: sì.' : 'Current choice: yes.') : (it ? 'Scelta attuale: no, non contiamo nulla.' : 'Current choice: no, we count nothing.'); };
 told();
 document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', () => { box.hidden = false; box.querySelector('[data-ok="1"]').focus(); }));
-// Chi nel browser chiede già di non essere seguito ha già risposto di no.
-if (get() === 'yes') start(); else if (own && get() !== 'no' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') box.hidden = false;
+// L'avviso compare a tutti finché non si risponde; Analytics resta spento fino al sì.
+if (get() === 'yes') start(); else if (own && get() !== 'no') box.hidden = false;
 }
