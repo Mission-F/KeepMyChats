@@ -34,4 +34,9 @@ ARCHS="arm64 x86_64" PYTHON=$py $here/build.sh $work/app
 app=($work/app/*.app)
 zip=$out/${app:t:r}.zip; rm -f $zip
 ditto -c -k --norsrc --noextattr --keepParent $app $zip
-shasum -a 256 $zip
+
+# Il DMG per chi scarica dal sito: una finestra in cui trascinare l'app su Applicazioni. Lo zip resta per Homebrew.
+tool=$work/dmgbuild; python3 -m venv $tool; $tool/bin/pip install -q --disable-pip-version-check --require-hashes -r $here/dmg/requirements.txt
+dmg=$out/${app:t:r}.dmg; rm -f $dmg
+$tool/bin/dmgbuild -s $here/dmg/settings.py -D here=$here/dmg -D app=$app ${app:t:r} $dmg >/dev/null
+shasum -a 256 $zip $dmg

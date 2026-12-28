@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip"><img src="https://img.shields.io/badge/Download%20free%20for%20Mac-E94560?style=for-the-badge&logo=apple&logoColor=white" height="40" alt="Download free for Mac"></a>
+  <a href="https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.dmg"><img src="https://img.shields.io/badge/Download%20free%20for%20Mac-E94560?style=for-the-badge&logo=apple&logoColor=white" height="40" alt="Download free for Mac"></a>
 </p>
 
 <h3 align="center">It’s free. All of it.</h3>
@@ -56,8 +56,8 @@
 
 ## Install
 
-1. **[Download KeepMyChats](https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip)** (25 MB). It works on Apple silicon and Intel Macs with macOS 13 or later, and needs nothing else.
-2. **Open the zip** and drag KeepMyChats to your Applications folder.
+1. **[Download KeepMyChats](https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.dmg)** (25 MB). It works on Apple silicon and Intel Macs with macOS 13 or later, and needs nothing else.
+2. **Open the file** and drag KeepMyChats onto the Applications folder next to it.
 3. **Open the app.** The first time, macOS will block it: see below.
 
 The app is in English and Italian and follows the language of your Mac.

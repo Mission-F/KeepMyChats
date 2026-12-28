@@ -18,7 +18,7 @@ shutil.copytree(src, dist)
 ask = (src / "ask.html").read_text().strip()
 pages = {"": (src / "index.html").read_text(), "privacy/": (src / "privacy.html").read_text()}
 css = re.sub(r"\s*\n\s*", "", re.sub(r"/\*.*?\*/", "", (src / "style.css").read_text(), flags=re.S))
-values = {"@SITE@": site, "@ZIP@": "https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip",
+values = {"@SITE@": site, "@DMG@": "https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.dmg",
           "@V@": hashlib.sha1(b"".join(f.read_bytes() for f in sorted(src.rglob("*.*")))).hexdigest()[:8]}
 script = dist / "app.js"
 code = re.sub(r"\.(jpg`|avif )", lambda m: f".{m[1][:-1]}?{values['@V@']}{m[1][-1]}", script.read_text())
@@ -39,7 +39,7 @@ def facts(text, lang):
     page = f"{site}/{'it/' if lang == 'it' else ''}"
     app = {"@type": "SoftwareApplication", "name": "KeepMyChats", "url": page, "inLanguage": lang, "author": {"@type": "Person", "name": "Mission-F", "url": "https://github.com/Mission-F"}, "fileSize": "25MB", "softwareVersion": version,
            "description": plain(re.search(r'name="description" content="(.*?)"', text)[1]),
-           "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 13+", "downloadUrl": values["@ZIP@"],
+           "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 13+", "downloadUrl": values["@DMG@"],
            "image": f"{site}/img/icon.png", "screenshot": f"{site}/img/home-{lang}.jpg",
            "license": "https://github.com/Mission-F/KeepMyChats/blob/main/LICENSE", "isAccessibleForFree": True,
            "sameAs": "https://github.com/Mission-F/KeepMyChats", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}
