@@ -18,7 +18,7 @@
 <p align="center">KeepMyChats non costa nulla: niente abbonamento, niente versione a pagamento, niente prova che scade, niente pubblicità.<br>Backup, trasferimento, ripristino, ricerca ed esportazione sono tutti inclusi, e il codice è aperto.</p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Italiano</b> · <a href="https://keepmychats.pages.dev/it/">Sito</a>
+  <a href="README.md">English</a> · <b>Italiano</b> · <a href="https://keepmychats.eu/it/">Sito</a>
 </p>
 
 <br>

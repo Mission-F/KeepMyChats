@@ -10,7 +10,7 @@ from pathlib import Path
 
 here = Path(__file__).parent
 src, dist = here / "src", here / "dist"
-site = (sys.argv[1] if len(sys.argv) > 1 else "https://keepmychats.pages.dev").rstrip("/")
+site = (sys.argv[1] if len(sys.argv) > 1 else "https://keepmychats.eu").rstrip("/")
 shutil.rmtree(dist, ignore_errors=True)
 shutil.copytree(src, dist)
 page = (src / "index.html").read_text()

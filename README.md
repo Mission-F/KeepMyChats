@@ -18,7 +18,7 @@
 <p align="center">KeepMyChats costs nothing: no subscription, no paid version, no trial that runs out, no ads.<br>Backup, transfer, restore, search and export are all included, and the code is open.</p>
 
 <p align="center">
-  <b>English</b> · <a href="README.it.md">Italiano</a> · <a href="https://keepmychats.pages.dev">Website</a>
+  <b>English</b> · <a href="README.it.md">Italiano</a> · <a href="https://keepmychats.eu">Website</a>
 </p>
 
 <br>
