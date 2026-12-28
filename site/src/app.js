@@ -10,9 +10,38 @@ let pick = null; try { pick = localStorage.lang; } catch {}
 if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.hash);
 $('.lang').addEventListener('click', e => { try { localStorage.lang = e.currentTarget.dataset.lang; } catch {} });
 
-// Barra di lettura in alto.
-const bar = $('.bar'), read = () => { const h = document.documentElement; bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
-addEventListener('scroll', read, { passive: true }); read();
+// Barra flottante: si stringe scorrendo, indica la sezione e quanto manca alla fine.
+const nav = $('.nav'), links = $$('nav a', nav), glide = $('.glide'), ring = $('#ring');
+const parts = $$('main > section').map(s => [s, links.find(a => a.hash === '#' + s.id)]);
+let current = null, asked = false;
+const slide = a => {
+  if (a) { if (!+glide.style.opacity) { glide.classList.add('still'); } glide.style.width = a.offsetWidth + 'px'; glide.style.transform = `translateX(${a.offsetLeft}px)`; glide.offsetWidth; glide.classList.remove('still'); }
+  glide.style.opacity = a && a.offsetWidth ? 1 : 0;
+};
+// La larghezza finale si misura a parte, così il passaggio tra le due forme è continuo.
+function shape(change) {
+  const was = nav.className, before = nav.offsetWidth;
+  nav.classList.add('still'); change(); nav.style.width = 'max-content';
+  const width = nav.classList.contains('top') ? '' : Math.min(nav.offsetWidth, innerWidth - 24) + 'px', now = nav.className.replace(/ ?still/, '');
+  nav.className = was + ' still'; nav.style.width = before + 'px'; nav.offsetWidth;
+  nav.className = now; nav.style.width = width; slide(current);
+}
+function read() {
+  asked = false;
+  const h = document.documentElement, y = scrollY, top = nav.classList.contains('top') ? y < 60 : y < 20;
+  ring.style.strokeDashoffset = 1 - Math.min(1, y / Math.max(1, h.scrollHeight - innerHeight));
+  const here = parts.filter(([s]) => s.getBoundingClientRect().top < innerHeight * .4).pop()?.[1] || null;
+  if (top === nav.classList.contains('top') && here === current) return;
+  shape(() => {
+    nav.classList.toggle('top', top); current = here;
+    links.forEach(a => { a.classList.toggle('on', a === here); if (a === here) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  });
+}
+addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(read); } }, { passive: true });
+addEventListener('resize', () => shape(() => {}));
+links.forEach(a => { a.onpointerenter = () => slide(a); a.onfocus = () => slide(a); a.onblur = () => slide(current); });
+$('nav', nav).onpointerleave = () => slide(current);
+read();
 
 // Fumetti sullo sfondo.
 if (!calm) for (let i = 0; i < 11; i++) {
