@@ -10,46 +10,58 @@ let pick = null; try { pick = localStorage.lang; } catch {}
 if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.hash);
 $('.lang').addEventListener('click', e => { try { localStorage.lang = e.currentTarget.dataset.lang; } catch {} });
 
-// Sezioni impilate: più una carta copre la precedente, più questa arretra e si scurisce.
+// Misure della pagina: si prendono quando cambia qualcosa, mai mentre si scorre.
 const cards = $$('main > section'), root = document.documentElement, clamp = v => Math.max(0, Math.min(1, v));
-function stack() {
+const board = $('.window'), above = $('.tabs'), tops = [], tall = [];
+let view = 0, page = 1, tabsEnd = 0;
+function measure() {
+  view = innerHeight; let y = 0;
+  cards.forEach((s, i) => { tall[i] = s.offsetHeight; tops[i] = y; y += tall[i]; });
+  page = Math.max(1, root.scrollHeight - view); tabsEnd = tops[1] + above.offsetTop + above.offsetHeight;
+}
+// Sezioni impilate: più una carta copre la precedente, più questa arretra e si scurisce.
+// Cambiano solo trasformazione e opacità, che la scheda grafica gestisce senza ridisegnare.
+const shades = [], cover = [];
+function stack(y) {
   if (calm) return;
   cards.forEach((s, i) => {
-    const next = cards[i + 1], h = Math.min(innerHeight, s.offsetHeight);
-    const c = next ? clamp((h - next.getBoundingClientRect().top) / h).toFixed(3) : 0;
-    if (s.cover !== c) s.style.setProperty('--c', s.cover = c);
+    const c = i + 1 < cards.length ? Math.round(clamp(1 - (tops[i + 1] - y) / view) * 1000) / 1000 : 0;
+    s.classList.toggle('rest', c === 1 || tops[i] > y + view * 1.1);
+    if (cover[i] === c) return;
+    cover[i] = c;
+    s.style.transform = c ? `scale(${1 - .09 * c})` : '';
+    s.style.opacity = c === 1 ? 0 : '';
+    shades[i].style.opacity = c < .85 ? .62 * c : .527 + (c - .85) / .15 * .473;
   });
-  tilt();
+  tilt(y);
 }
 // La finestra dell'app si raddrizza man mano che sale, con un po' di inerzia.
-const board = $('.window'), above = $('.tabs'); let lean = null, leaning = false;
-function tilt() {
-  if (leaning) return; leaning = true;
+let lean = null, goal = 1, leaning = false;
+function tilt(y) {
+  goal = 1 - clamp((view - tabsEnd + y) / (view * .62));
+  if (leaning || lean === goal) return; leaning = true; board.style.willChange = 'transform';
   const step = () => {
-    const goal = 1 - clamp((innerHeight - above.getBoundingClientRect().bottom) / (innerHeight * .62));
-    lean = lean === null || Math.abs(goal - lean) < .002 ? goal : lean + (goal - lean) * .16;
+    lean = lean === null || Math.abs(goal - lean) < .003 ? goal : lean + (goal - lean) * .16;
     board.style.transform = lean ? `perspective(1300px) rotateX(${lean * 30}deg) scale(${1 - lean * .14})` : '';
-    if (lean !== goal) requestAnimationFrame(step); else leaning = false;
+    if (lean !== goal) requestAnimationFrame(step); else { leaning = false; if (!lean) board.style.willChange = ''; }
   };
   step();
 }
 if (!calm) {
   root.classList.add('flow'); board.style.transformOrigin = '50% 0';
-  const size = new ResizeObserver(list => { list.forEach(e => e.target.style.setProperty('--h', e.target.offsetHeight + 'px')); stack(); });
-  cards.forEach(s => { s.style.setProperty('--h', s.offsetHeight + 'px'); size.observe(s); });
+  cards.forEach((s, i) => { shades[i] = el('i', 'shade'); s.append(shades[i]); });
   // Con la tastiera si può tornare su una carta coperta: la riporto in vista.
   $('main').addEventListener('focusin', e => {
     const i = cards.findIndex(s => s.contains(e.target));
-    if (i < 0 || !(cards[i].cover > .02) || !e.target.matches(':focus-visible')) return;
-    const start = cards.slice(0, i).reduce((n, s) => n + s.offsetHeight, 0);
-    scrollTo({ top: start + e.target.getBoundingClientRect().top - cards[i].getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' });
+    if (i < 0 || !(cover[i] > .02) || !e.target.matches(':focus-visible')) return;
+    scrollTo({ top: tops[i] + (e.target.getBoundingClientRect().top - cards[i].getBoundingClientRect().top) / (1 - .09 * cover[i]) - view / 2, behavior: 'instant' });
   });
 }
 
 // Barra flottante: si stringe scorrendo, indica la sezione e quanto manca alla fine.
 const nav = $('.nav'), links = $$('nav a', nav), glide = $('.glide'), ring = $('#ring');
-const parts = $$('main > section').map(s => [s, links.find(a => a.hash === '#' + s.dataset.id)]);
-let current = null, asked = false;
+const parts = cards.map(s => links.find(a => a.hash === '#' + s.dataset.id));
+let current = null, asked = false, turned = 1, wide = innerWidth;
 const slide = a => {
   if (a) { if (!+glide.style.opacity) { glide.classList.add('still'); } glide.style.width = a.offsetWidth + 'px'; glide.style.transform = `translateX(${a.offsetLeft}px)`; glide.offsetWidth; glide.classList.remove('still'); }
   glide.style.opacity = a && a.offsetWidth ? 1 : 0;
@@ -63,26 +75,35 @@ function shape(change) {
   nav.className = now; nav.style.width = width; slide(current);
 }
 function read() {
-  asked = false; stack();
-  const h = document.documentElement, y = scrollY, top = nav.classList.contains('top') ? y < 60 : y < 20;
-  ring.style.strokeDashoffset = 1 - Math.min(1, y / Math.max(1, h.scrollHeight - innerHeight));
-  const here = parts.filter(([s]) => s.getBoundingClientRect().top < innerHeight * .4).pop()?.[1] || null;
+  asked = false;
+  const y = Math.max(0, scrollY), top = nav.classList.contains('top') ? y < 60 : y < 20;
+  stack(y);
+  const turn = 1 - Math.round(clamp(y / page) * 200) / 200; if (turn !== turned) ring.style.strokeDashoffset = turned = turn;
+  const here = parts[tops.findLastIndex(t => t - y < view * .4)] || null;
   if (top === nav.classList.contains('top') && here === current) return;
   shape(() => {
     nav.classList.toggle('top', top); current = here;
     links.forEach(a => { a.classList.toggle('on', a === here); if (a === here) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
   });
 }
-addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(read); } }, { passive: true });
-addEventListener('resize', () => shape(() => {}));
+const ask = () => { if (!asked) { asked = true; requestAnimationFrame(read); } };
+addEventListener('scroll', ask, { passive: true });
+// Sul telefono la barra degli indirizzi cambia l'altezza di continuo: la barra si rimisura solo se cambia la larghezza.
+addEventListener('resize', () => { measure(); if (innerWidth !== wide) { wide = innerWidth; shape(() => {}); } ask(); });
+const sizes = new ResizeObserver(() => {
+  measure();
+  if (!calm) cards.forEach((s, i) => { if (i + 1 < cards.length && s.tall !== tall[i]) s.style.top = `min(0px, 100svh - ${s.tall = tall[i]}px)`; });
+  ask();
+});
+cards.forEach(s => sizes.observe(s));
 links.forEach(a => { a.onpointerenter = () => slide(a); a.onfocus = () => slide(a); a.onblur = () => slide(current); });
 $('nav', nav).onpointerleave = () => slide(current);
-read();
+measure(); read();
 
 // Fumetti sullo sfondo.
-if (!calm) for (let i = 0; i < 11; i++) {
+if (!calm) for (let i = 0, n = innerWidth < 760 ? 5 : 11; i < n; i++) {
   const b = el('i'), w = 34 + Math.random() * 90;
-  Object.assign(b.style, { width: w + 'px', height: w * .64 + 'px', left: i * 9.5 + '%', animationDuration: 16 + Math.random() * 20 + 's', animationDelay: -Math.random() * 30 + 's' });
+  Object.assign(b.style, { width: w + 'px', height: w * .64 + 'px', left: i * 104 / n + '%', animationDuration: 16 + Math.random() * 20 + 's', animationDelay: -Math.random() * 30 + 's' });
   $('.float').append(b);
 }
 
@@ -146,10 +167,14 @@ function setup() {
       drag.over = on(x, y) || on(drag.fly.pos.x + drag.w / 2, drag.fly.pos.y + drag.h / 2);
       mac.classList.toggle('over', drag.over);
     };
+    const leave = () => { drag = null; removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop); };
+    // Col dito: verso il Mac si trascina, altrimenti la pagina scorre come sempre.
+    const pulls = p => { const x = p.clientX - drag.cx, y = p.clientY - drag.cy; return Math.abs(x) > Math.abs(y) || (innerWidth <= 560 && y > 0); };
     const move = e => {
       if (!drag || e.pointerId !== drag.id) return;
       if (!drag.fly) {
-        if (Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 6) return;
+        if (Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < (e.pointerType === 'touch' ? 2 : 6)) return;
+        if (e.pointerType === 'touch' && !pulls(e)) return leave();
         moved = true; drag.fly = el('div', 'fly'); drag.fly.append(slot.firstChild.cloneNode(true)); stage.append(drag.fly); btn.classList.add('held'); $('.first', from)?.classList.remove('first');
       }
       track(e);
@@ -158,8 +183,7 @@ function setup() {
       if (!drag || e.pointerId !== drag.id) return;
       if (e.type === 'pointerup' && drag.fly) track(e);
       const d = drag; drag = null; mac.classList.remove('over');
-      removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
-      setTimeout(() => moved = false);
+      leave(); setTimeout(() => moved = false);
       if (!d.fly) return;
       if (d.over) { d.fly.near = true; land(btn, slot, d.fly); }
       else d.fly.animate([{ transform: d.fly.style.transform }, { transform: `translate(${d.px}px,${d.py}px)` }], { duration: calm ? 0 : 380, easing: 'cubic-bezier(.3,1.4,.5,1)' }).onfinish = () => { d.fly.remove(); btn.classList.remove('held'); };
@@ -171,6 +195,7 @@ function setup() {
       drag = { id: e.pointerId, cx: e.clientX, cy: e.clientY, sx: x, gx: (x - p.x) / p.w * z.w, gy: (y - p.y) / p.h * z.h, w: z.w, h: z.h, px: p.x, py: p.y };
       addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
     };
+    btn.addEventListener('touchmove', e => { if (e.cancelable && drag && (drag.fly || pulls(e.touches[0]))) e.preventDefault(); }, { passive: false });
     btn.ondragstart = e => e.preventDefault();
     btn.onclick = () => { if (!moved && !btn.matches('.sent,.held')) land(btn, slot); };
   });
@@ -179,7 +204,8 @@ setup();
 
 // Funzioni.
 const use = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
-const tabs = $$('[role=tab]'), shot = $('#shot');
+const tabs = $$('[role=tab]'), shot = $('#shot'), shots = $('#shots'), lang = it ? 'it' : 'en';
+const photo = t => `/img/${t.dataset.img}-${lang}.jpg`, light = t => [800, 1200, 1600].map(w => `/img/${t.dataset.img}-${lang}-${w}.avif ${w}w`).join(', ');
 tabs.forEach((t, i) => {
   const o = $('.orbs', t), orb = (id, c) => { const s = el('span', 'orb ' + c); s.append(use(id)); return s; };
   o.append(orb(t.dataset.a, 'tide')); if (t.dataset.b) o.append(el('u'), el('u'), el('u'), orb(t.dataset.b, t.dataset.k));
@@ -189,11 +215,26 @@ tabs.forEach((t, i) => {
 function show(i, move) {
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
   $('#panel').setAttribute('aria-labelledby', tabs[i].id);
-  shot.src = `/img/${tabs[i].dataset.img}-${it ? 'it' : 'en'}.jpg`; shot.alt = L('KeepMyChats: ', 'KeepMyChats: ') + $('b', tabs[i]).textContent;
+  if (move) { shots.srcset = light(tabs[i]); shot.src = photo(tabs[i]); } shot.alt = L('KeepMyChats: ', 'KeepMyChats: ') + $('b', tabs[i]).textContent;
   if (move && !calm) shot.animate([{ transform: 'translateX(5%) scale(.97)', opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)' });
 }
 show(0);
-addEventListener('load', () => tabs.forEach(t => { new Image().src = `/img/${t.dataset.img}-${it ? 'it' : 'en'}.jpg`; }));
+// Le altre schermate si scaricano solo quando ci si avvicina, e solo nel formato che serve.
+const near = new IntersectionObserver(([x]) => {
+  if (!x.isIntersecting) return; near.disconnect();
+  const ready = () => tabs.slice(1).forEach(t => { const i = new Image(); if (/avif/.test(shot.currentSrc)) { i.sizes = shots.sizes; i.srcset = light(t); } else i.src = photo(t); });
+  if (shot.complete && shot.currentSrc) ready(); else shot.addEventListener('load', ready, { once: true });
+}, { rootMargin: '300px' });
+near.observe(board);
+
+// Prezzo: si può provare quanto si vuole, resta zero.
+const amount = $('#amount'), many = $('#many'), total = $('#total');
+amount.oninput = () => {
+  const n = Math.round(5000 ** (amount.value / 100)), text = n.toLocaleString(lang, { useGrouping: 'always' }) + (n === 1 ? ' chat' : L(' chats', ' chat'));
+  many.textContent = text; amount.setAttribute('aria-valuetext', `${text}: ${total.textContent}`);
+  if (!calm) total.animate([{ transform: 'none' }, { transform: `scale(1.09) rotate(${n % 2 ? 5 : -5}deg)` }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+};
+amount.oninput();
 
 // Wi-Fi.
 const sw = $('#wswitch'), wt = $('#wtext'); wt.textContent = wt.dataset.on;
@@ -208,6 +249,7 @@ function find() {
   const w = plain(q.value.trim()), hit = CHAT.filter(m => plain(m[1]).includes(w));
   chips.forEach(c => c.setAttribute('aria-pressed', plain(c.textContent) === w));
   $('#hits').textContent = !w ? L(`${CHAT.length} messages`, `${CHAT.length} messaggi`) : hit.length === 1 ? L('1 message found', '1 messaggio trovato') : hit.length ? L(`${hit.length} messages found`, `${hit.length} messaggi trovati`) : L('Nothing found. Try another word.', 'Nessun risultato. Prova un’altra parola.');
+  thread.classList.toggle('all', !w);
   thread.replaceChildren(...hit.map(([me, text, day]) => {
     const p = el('p', me ? 'me' : ''), i = w ? plain(text).indexOf(w) : -1;
     if (i < 0) p.append(text); else p.append(text.slice(0, i), el('mark', '', text.slice(i, i + w.length)), text.slice(i + w.length));
@@ -220,7 +262,15 @@ q.oninput = find; find();
 const steps = $$('#steps button');
 steps.forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); const n = steps.filter(s => s.getAttribute('aria-pressed') === 'true').length / steps.length; $('#walk').style.transform = `translateX(calc(${n * 100}cqw - ${n * 78}px))`; });
 
-// Scarica.
+// Scarica. Da telefono e tablet il file non serve: si manda il link al Mac.
+if (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) $$('[data-get]').forEach(a => {
+  const label = $('span', a), text = label.textContent = L('Send it to your Mac, free', 'Mandalo al Mac, è gratis'), url = location.origin + location.pathname;
+  a.setAttribute('role', 'button');
+  a.onclick = async e => {
+    e.preventDefault();
+    try { if (navigator.share) await navigator.share({ title: 'KeepMyChats', url }); else { await navigator.clipboard.writeText(url); label.textContent = L('Link copied', 'Link copiato'); setTimeout(() => label.textContent = text, 1800); } } catch {}
+  };
+});
 $$('[data-os]').forEach(b => b.onclick = () => { $$('[data-os]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-for]').forEach(o => o.hidden = o.dataset.for !== b.dataset.os); });
 if (!/Mac/.test(navigator.platform) || navigator.maxTouchPoints > 1) $('#away').hidden = false;
 $$('[data-copy]').forEach(b => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = L('Copied', 'Copiato'); } catch { b.textContent = L('Select and copy it', 'Selezionalo e copialo'); } setTimeout(() => b.textContent = t, 1800); });
@@ -244,7 +294,8 @@ if (!calm) {
   add('main h2', { transform: 'translateY(115%) rotate(9deg)' }, { each: '.w>span', gap: 75, ms: 950 });
   const rise = { opacity: 0, transform: 'translateY(70px) scale(.94)' };
   add('.tabs button', rise); add('#steps li', { opacity: 0, transform: 'translateY(90px) rotate(5deg)' });
-  add('.wifi p, .switch, .find>div:first-child>:not(h2), .move>.fine, .get>div:first-child>:not(h2)', { opacity: 0, transform: 'translateY(38px)' }, { ease: soft });
+  add('.wifi p, .switch, .price>div:first-child>:not(h2), .find>div:first-child>:not(h2), .move>.fine, .get>div:first-child>:not(h2)', { opacity: 0, transform: 'translateY(38px)' }, { ease: soft });
+  add('.bill', { opacity: 0, transform: 'translateY(110px) rotate(-5deg)' });
   add('.wire', { opacity: 0, transform: 'translateX(120px)' }); add('.gate', { opacity: 0, transform: 'translateY(90px) rotate(4deg)' });
   add('.thread', { opacity: 0, transform: 'translateY(40px) scale(.5)' }, { each: '#thread p', gap: 90, ms: 620, ease: spring });
   add('.trip', { clipPath: 'inset(-30px 100% -30px -10px)' }, { to: { clipPath: 'inset(-30px -10px -30px -10px)' }, ms: 1500, ease: soft });

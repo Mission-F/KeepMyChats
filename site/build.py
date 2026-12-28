@@ -14,8 +14,14 @@ site = (sys.argv[1] if len(sys.argv) > 1 else "https://keepmychats.pages.dev").r
 shutil.rmtree(dist, ignore_errors=True)
 shutil.copytree(src, dist)
 page = (src / "index.html").read_text()
+css = re.sub(r"\s*\n\s*", "", re.sub(r"/\*.*?\*/", "", (src / "style.css").read_text(), flags=re.S))
 values = {"@SITE@": site, "@ZIP@": "https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip",
           "@V@": hashlib.sha1(b"".join(f.read_bytes() for f in sorted(src.rglob("*.*")))).hexdigest()[:8]}
+script = dist / "app.js"
+code = re.sub(r"\.(jpg`|avif )", lambda m: f".{m[1][:-1]}?{values['@V@']}{m[1][-1]}", script.read_text())
+script.unlink()
+values["@JS@"] = f"app.{hashlib.sha1(code.encode()).hexdigest()[:10]}.js"  # nome diverso a ogni versione: resta in memoria nei browser
+(dist / values["@JS@"]).write_text(code)
 version = re.search(r"ShortVersionString</key><string>([\d.]+)", (here.parent / "build.sh").read_text())[1]
 
 
@@ -42,10 +48,8 @@ for n, folder in enumerate((dist, dist / "it")):
         text = text.replace(key, value)
     text = text.replace("@LD@", facts(text, ("en", "it")[n]))
     assert "{{" not in text and "||" not in text and "@SITE" not in text
-    text = re.sub(r"(/img/[\w-]+\.(?:png|jpg))", rf"\1?{values['@V@']}", text)  # niente copie vecchie nei browser
-    (folder / "index.html").write_text(text)
-script = dist / "app.js"
-script.write_text(script.read_text().replace(".jpg`", f".jpg?{values['@V@']}`"))
+    text = re.sub(r"(/img/[\w-]+\.(?:png|jpg|avif))", rf"\1?{values['@V@']}", text)  # niente copie vecchie nei browser
+    (folder / "index.html").write_text(text.replace("@CSS@", css))  # lo stile viaggia con la pagina: si vede subito
 (dist / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site}/sitemap.xml\n")
 (dist / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
                                   + "".join(f"<url><loc>{site}/{p}</loc>" + "".join(
@@ -57,6 +61,8 @@ script.write_text(script.read_text().replace(".jpg`", f".jpg?{values['@V@']}`"))
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /img/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=2592000
+/app.*
+  Cache-Control: public, max-age=31536000, immutable
 """)
 print("Creato", dist)

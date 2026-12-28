@@ -3,14 +3,19 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/price-%240%2C%20free-F9F871" alt="Price: $0, free">
   <img src="https://img.shields.io/badge/macOS-13%20or%20later-0F3460" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/WhatsApp%20%26%20Business-iPhone-0F3460" alt="WhatsApp and WhatsApp Business for iPhone">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E94560" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip"><img src="https://img.shields.io/badge/Download%20for%20Mac-E94560?style=for-the-badge&logo=apple&logoColor=white" height="40" alt="Download for Mac"></a>
+  <a href="https://github.com/Mission-F/KeepMyChats/releases/latest/download/KeepMyChats.zip"><img src="https://img.shields.io/badge/Download%20free%20for%20Mac-E94560?style=for-the-badge&logo=apple&logoColor=white" height="40" alt="Download free for Mac"></a>
 </p>
+
+<h3 align="center">It’s free. All of it.</h3>
+
+<p align="center">KeepMyChats costs nothing: no subscription, no paid version, no trial that runs out, no ads.<br>Backup, transfer, restore, search and export are all included, and the code is open.</p>
 
 <p align="center">
   <b>English</b> · <a href="README.it.md">Italiano</a> · <a href="https://keepmychats.pages.dev">Website</a>
