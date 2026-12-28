@@ -7,7 +7,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 // Lingua: al primo arrivo segue quella del dispositivo, poi la scelta della persona.
 let pick = null; try { pick = localStorage.lang; } catch {}
-if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.hash);
+if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.search + location.hash);
 $('.lang').addEventListener('click', e => { try { localStorage.lang = e.currentTarget.dataset.lang; } catch {} });
 
 // Niente copia, incolla o tasto destro. Fa eccezione il comando di Homebrew, che va copiato.
@@ -273,13 +273,13 @@ if (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) $$(
   const label = $('span', a), text = label.textContent = L('Send it to your Mac, free', 'Mandalo al Mac, è gratis'), url = location.origin + location.pathname;
   a.setAttribute('role', 'button');
   a.onclick = async e => {
-    e.preventDefault();
+    e.preventDefault(); window.stat?.('share', { method: 'mac', content_type: 'link', item_id: 'keepmychats' });
     try { if (navigator.share) await navigator.share({ title: 'KeepMyChats', url }); else { await navigator.clipboard.writeText(url); label.textContent = L('Link copied', 'Link copiato'); setTimeout(() => label.textContent = text, 1800); } } catch {}
   };
 });
 $$('[data-os]').forEach(b => b.onclick = () => { $$('[data-os]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-for]').forEach(o => o.hidden = o.dataset.for !== b.dataset.os); });
 if (!/Mac/.test(navigator.platform) || navigator.maxTouchPoints > 1) $('#away').hidden = false;
-$$('[data-copy]').forEach(b => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = L('Copied', 'Copiato'); } catch { b.textContent = L('Select and copy it', 'Selezionalo e copialo'); } setTimeout(() => b.textContent = t, 1800); });
+$$('[data-copy]').forEach(b => b.onclick = async () => { const t = b.textContent; if (/^brew/.test(b.dataset.copy)) window.stat?.('copy_homebrew'); try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = L('Copied', 'Copiato'); } catch { b.textContent = L('Select and copy it', 'Selezionalo e copialo'); } setTimeout(() => b.textContent = t, 1800); });
 
 // Entrate: ogni cosa arriva quando la si raggiunge, una volta sola.
 if (!calm) {
