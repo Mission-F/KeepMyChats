@@ -3,6 +3,7 @@
 {
 const ID = 'G-HLFMX2DPNG', box = document.querySelector('.ask'), own = /(^|\.)keepmychats\.eu$/.test(location.hostname);
 const get = () => { try { return localStorage.stats; } catch { return null; } }, set = v => { try { localStorage.stats = v; } catch {} };
+const it = document.documentElement.lang === 'it';
 let on = false;
 window.stat = (name, data) => { if (on) gtag('event', name, data); };
 window.gtag = function () { dataLayer.push(arguments); };
@@ -19,8 +20,10 @@ function stop() {
     ['', '; domain=.keepmychats.eu', '; domain=' + location.hostname].forEach(d => document.cookie = `${n}=; path=/; max-age=0${d}`));
   if (on) location.reload();
 }
-box.addEventListener('click', e => { const b = e.target.closest('[data-ok]'); if (!b) return; const yes = b.dataset.ok === '1'; set(yes ? 'yes' : 'no'); box.hidden = true; yes ? start() : stop(); });
-document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', () => { box.hidden = false; box.querySelector('button').focus(); }));
+document.addEventListener('click', e => { const b = e.target.closest('[data-ok]'); if (!b) return; const yes = b.dataset.ok === '1'; set(yes ? 'yes' : 'no'); box.hidden = true; told(); yes ? start() : stop(); });
+const told = () => { const t = document.querySelector('.said'), v = get(); if (t) t.textContent = v === 'yes' ? (it ? 'Scelta attuale: sì.' : 'Current choice: yes.') : (it ? 'Scelta attuale: no, non contiamo nulla.' : 'Current choice: no, we count nothing.'); };
+told();
+document.querySelectorAll('[data-ask]').forEach(b => b.addEventListener('click', () => { box.hidden = false; box.querySelector('[data-ok="1"]').focus(); }));
 // Chi nel browser chiede già di non essere seguito ha già risposto di no.
 if (get() === 'yes') start(); else if (own && get() !== 'no' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') box.hidden = false;
 }
