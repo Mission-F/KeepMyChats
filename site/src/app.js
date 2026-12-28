@@ -10,6 +10,12 @@ let pick = null; try { pick = localStorage.lang; } catch {}
 if (!pick && !it && location.pathname === '/' && /^it\b/i.test(navigator.language)) location.replace('/it/' + location.hash);
 $('.lang').addEventListener('click', e => { try { localStorage.lang = e.currentTarget.dataset.lang; } catch {} });
 
+// Niente copia, incolla o tasto destro. Fa eccezione il comando di Homebrew, che va copiato.
+['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(n => document.addEventListener(n, e => {
+  const t = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  if (!t?.closest('.brew')) e.preventDefault();
+}));
+
 // Misure della pagina: si prendono quando cambia qualcosa, mai mentre si scorre.
 const cards = $$('main > section'), root = document.documentElement, clamp = v => Math.max(0, Math.min(1, v));
 const board = $('.window'), above = $('.tabs'), tops = [], tall = [];
